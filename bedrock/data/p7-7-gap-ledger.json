@@ -96,8 +96,8 @@
 			"domains": {
 				"status": {
 					"deferred_compat": 114,
-					"equivalent": 7132,
-					"not_applicable": 1821
+					"equivalent": 7133,
+					"not_applicable": 1820
 				},
 				"total": 9067
 			},
@@ -21983,17 +21983,6 @@
 		},
 		{
 			"classification": "not_applicable",
-			"id": "not_applicable/domain/domain%3Aloot_tables%3Asrc%2Fgenerated%2Fresources%2Fdata%2Fcreate%2Floot_table%2Fblocks%2Fclutch.json",
-			"owner": "R3/acquisition",
-			"reason": "No one-to-one Bedrock loot JSON is required; acquisition is represented by the generated survival-acquisition ledger.",
-			"scope": "java_only_format",
-			"subject": "domain:loot_tables:src/generated/resources/data/create/loot_table/blocks/clutch.json",
-			"compatibilityDecisionRefs": [
-				"data/p7-1-acquisition-ledger.json"
-			]
-		},
-		{
-			"classification": "not_applicable",
 			"id": "not_applicable/domain/domain%3Aloot_tables%3Asrc%2Fgenerated%2Fresources%2Fdata%2Fcreate%2Floot_table%2Fblocks%2Fcopper_bars.json",
 			"owner": "R3/acquisition",
 			"reason": "No one-to-one Bedrock loot JSON is required; acquisition is represented by the generated survival-acquisition ledger.",
@@ -28115,8 +28104,8 @@
 			"platform_capability_blocked": 22,
 			"external_compat": 601,
 			"equivalent": 2,
-			"not_applicable": 1866
+			"not_applicable": 1865
 		},
-		"total": 2543
+		"total": 2542
 	}
 }

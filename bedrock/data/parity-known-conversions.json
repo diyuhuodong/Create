@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "status": "Existing conversions tracked for remediation; NOT accepted Java parity.",
+  "recordedAt": "2026-09-14",
+  "entries": [
+    {
+      "key": "block:createbedrock:andesite_door",
+      "signature": "88d4f35ee9c8d7ac41f5d235a579262232edd804eb6fe529a363c2922d36d0b6",
+      "status": "pending_remediation",
+      "owner": "JP-006",
+      "reason": "Existing transformation conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:andesite_table_cloth",
+      "signature": "e70f15b21934c8ab9ed12439c43368b4fb83d84f7ffccf5491975c273e1660dc",
+      "status": "pending_remediation",
+      "owner": "JP-007",
+      "reason": "Existing bounds conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:blaze_burner",
+      "signature": "fb6a29a77a5a314b29c3ef7db0d608ebe5038d549053791f37c22a37959fe07a",
+      "status": "pending_remediation",
+      "owner": "JP-007",
+      "reason": "Existing material conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:brass_door",
+      "signature": "6ff5ccd12c0f919630a9082824e185b8d0860e9c74c0613878e9242538f2feef",
+      "status": "pending_remediation",
+      "owner": "JP-006",
+      "reason": "Existing transformation conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:brass_table_cloth",
+      "signature": "dee0dd85209cf8215459b35012348e37716fe84977b9e89ef5d7d82412c65e38",
+      "status": "pending_remediation",
+      "owner": "JP-007",
+      "reason": "Existing bounds conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:chocolate",
+      "signature": "92dca97bd826b8e081636075754c057ed0e322c76853522432847021555b582d",
+      "status": "pending_remediation",
+      "owner": "JP-007",
+      "reason": "Existing geometry, material conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:copper_door",
+      "signature": "356fdf2fee458770f386a634f8a1493739f831eb3a249f9985fae38ead2a2510",
+      "status": "pending_remediation",
+      "owner": "JP-006",
+      "reason": "Existing transformation conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:copper_table_cloth",
+      "signature": "b26692fa9e740c9ceaf8cdba8006ac3961a7c5254318c1a6777e9c8f1078d3f6",
+      "status": "pending_remediation",
+      "owner": "JP-007",
+      "reason": "Existing bounds conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:crushing_wheel",
+      "signature": "b8c4a3357493a7904611beb33e511abdf78e296abdb764f9a63159d29e91def7",
+      "status": "pending_remediation",
+      "owner": "JP-007",
+      "reason": "Existing material conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:deployer",
+      "signature": "924c592f243d6b4dae5f27b044bbee9e5062c7b94034a1a0a1a40b8228ce07ae",
+      "status": "pending_remediation",
+      "owner": "JP-001",
+      "reason": "Existing geometry conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:display_board",
+      "signature": "34ffb22a4bfe043503dc9fe83e5c7b75d0a57787a93f44ceaeed718d8f79a287",
+      "status": "pending_remediation",
+      "owner": "JP-007",
+      "reason": "Existing bounds conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:fluid_tank",
+      "signature": "f9bad14bb98dd0c9a4140f791d51a9eb5d6dac91865ae43e4cb6054b5105ea15",
+      "status": "pending_remediation",
+      "owner": "JP-007",
+      "reason": "Existing material conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:framed_glass_door",
+      "signature": "796abceeeb4a17c63ca23d7c78e1775a794c7bedea8731fd128d8b444a965706",
+      "status": "pending_remediation",
+      "owner": "JP-006",
+      "reason": "Existing transformation conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:haunted_bell",
+      "signature": "85eacaae1b80a2e9a255fab5fd468fefffddf5029c4603cfec86a8a2c7b66cb5",
+      "status": "pending_remediation",
+      "owner": "JP-007",
+      "reason": "Existing state_enum conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:honey",
+      "signature": "a024b234d2c5488a16a9717b4817317f6eae891eb3e78dcaa8fa62e2a5a3be4b",
+      "status": "pending_remediation",
+      "owner": "JP-007",
+      "reason": "Existing geometry, material conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:lit_blaze_burner",
+      "signature": "603730c46aaf51740e38ceef9b68cc9b12c08cc71a1fa0dd56408296dadac3e8",
+      "status": "pending_remediation",
+      "owner": "JP-007",
+      "reason": "Existing material conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:nozzle",
+      "signature": "27617087f08de7da2768c471b2a92e63ed9f01fdaf120125f0f6ca586bf2a88a",
+      "status": "pending_remediation",
+      "owner": "JP-007",
+      "reason": "Existing bounds, material conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:peculiar_bell",
+      "signature": "94680d6f850b663616c0dec76fdb078ea3d4cdd42d2562c3679ae12616eb9fd2",
+      "status": "pending_remediation",
+      "owner": "JP-007",
+      "reason": "Existing state_enum conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:rose_quartz_lamp",
+      "signature": "3cbb1aab1a0e3fde7a7ddf80994d3a9678f8a5645a8191502ad048dd05abeb76",
+      "status": "pending_remediation",
+      "owner": "JP-007",
+      "reason": "Existing state_enum conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:steam_whistle",
+      "signature": "01cb3e65e7d6401c84d6d4e8bcc6a02fc0e1944fcc2d0a44c410a410bdf4113c",
+      "status": "pending_remediation",
+      "owner": "JP-007",
+      "reason": "Existing state_enum conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:stock_ticker",
+      "signature": "b23f0c470e3439318980635cdf19cc3d022453178d562e65622cf4dbfb6c7d6e",
+      "status": "pending_remediation",
+      "owner": "JP-007",
+      "reason": "Existing bounds conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:stockpile_switch",
+      "signature": "2653534f31a6898af4d60826243585d868977fc80a76d35d15f0953a80ae6d8a",
+      "status": "pending_remediation",
+      "owner": "JP-007",
+      "reason": "Existing material conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:train_door",
+      "signature": "02d4014d24e33438f0b9eb4611cbd54d5db9701a4634532f42cfda70f3dfc22c",
+      "status": "pending_remediation",
+      "owner": "JP-006",
+      "reason": "Existing transformation conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    },
+    {
+      "key": "block:createbedrock:white_sail",
+      "signature": "f9b3f2573ea4d54de2d778b14aa8fc649ae1152dbd0a920bf4c5e218c1c152d5",
+      "status": "pending_remediation",
+      "owner": "JP-007",
+      "reason": "Existing material conversion. Preserve current compatibility while auditing its effect; not a visual/behavioral equivalence approval."
+    }
+  ]
+}

@@ -9,6 +9,22 @@
         }
       }
     },
+    "controller.animation.createbedrock.encased_cogwheel_visual": {
+      "initial_state": "active",
+      "states": {
+        "active": {
+          "animations": ["encased_cogwheel_visual"]
+        }
+      }
+    },
+    "controller.animation.createbedrock.girder_encased_shaft_visual": {
+      "initial_state": "active",
+      "states": {
+        "active": {
+          "animations": ["girder_encased_shaft_visual"]
+        }
+      }
+    },
     "controller.animation.createbedrock.crushing_wheel_visual": {
       "initial_state": "active",
       "states": {
@@ -24,6 +40,30 @@
           "animations": ["creative_motor_visual"]
         }
       }
+    },
+    "controller.animation.createbedrock.speed_controller_visual": {
+      "initial_state": "active",
+      "states": { "active": { "animations": ["speed_controller_visual"] } }
+    },
+    "controller.animation.createbedrock.gearbox_visual": {
+      "initial_state": "active",
+      "states": {
+        "active": {
+          "animations": ["gearbox_visual"]
+        }
+      }
+    },
+    "controller.animation.createbedrock.controlled_transmission_visual": {
+      "initial_state": "active",
+      "states": {
+        "active": {
+          "animations": ["controlled_transmission_visual"]
+        }
+      }
+    },
+    "controller.animation.createbedrock.chain_drive_visual": {
+      "initial_state": "active",
+      "states": { "active": { "animations": ["chain_drive_visual"] } }
     }
   }
 }

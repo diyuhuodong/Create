@@ -7,7 +7,7 @@
         "category": "items",
         "group": "itemGroup.name.misc"
       },
-      "properties": {},
+      "properties": { "createbedrock:kinetic_visual": [0, 1] },
       "traits": {
         "minecraft:placement_direction": {
           "enabled_states": [
@@ -26,18 +26,19 @@
       "minecraft:redstone_conductivity": {
         "redstone_conductor": true
       },
-      "minecraft:geometry": "geometry.createbedrock.redstone_rotation_speed_controller",
+      "createbedrock:speed_controller_placement": {},
+      "minecraft:geometry": "geometry.createbedrock.rotation_speed_controller_item",
       "minecraft:item_visual": {
         "geometry": {
-          "identifier": "geometry.createbedrock.redstone_rotation_speed_controller"
+          "identifier": "geometry.createbedrock.rotation_speed_controller_item"
         },
         "material_instances": {
           "redstone_surface": {
-            "texture": "createbedrock_redstone_rotation_speed_controller",
+            "texture": "createbedrock_controlled_transmission_atlas",
             "render_method": "opaque"
           },
           "*": {
-            "texture": "createbedrock_redstone_rotation_speed_controller",
+            "texture": "createbedrock_controlled_transmission_atlas",
             "render_method": "opaque"
           }
         }
@@ -45,14 +46,18 @@
       "minecraft:loot": "loot_tables/blocks/rotation_speed_controller.json",
       "minecraft:material_instances": {
         "redstone_surface": {
-          "texture": "createbedrock_redstone_rotation_speed_controller",
+          "texture": "createbedrock_controlled_transmission_atlas",
           "render_method": "opaque"
         },
         "*": {
-          "texture": "createbedrock_redstone_rotation_speed_controller",
+          "texture": "createbedrock_controlled_transmission_atlas",
           "render_method": "opaque"
         }
       }
-    }
+    },
+    "permutations": [
+      { "condition": "query.block_state('minecraft:facing_direction') == 4 || query.block_state('minecraft:facing_direction') == 5 || query.block_state('minecraft:facing_direction') == 0 || query.block_state('minecraft:facing_direction') == 1", "components": { "minecraft:transformation": { "rotation": [0, 90, 0] } } },
+      { "condition": "query.block_state('createbedrock:kinetic_visual') == 1", "components": { "minecraft:geometry": "geometry.createbedrock.kinetic_visual_anchor" } }
+    ]
   }
 }

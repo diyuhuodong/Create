@@ -89,7 +89,15 @@ function tokens(value) {
 
 function selectEvidence(files, source, fallback) {
 	const sourceTokens = new Set(tokens(source));
-	const ranked = files.map(path => ({
+	if (sourceTokens.has("sequenced") && sourceTokens.has("gearshift")) {
+		const specific = files.find(path => path.endsWith("/sequenced-gearshift-program.js")
+			|| path.endsWith("/sequenced-gearshift-program.test.mjs"));
+		if (specific) return specific;
+	}
+	// Encased-chain transmission evidence is specific to ChainDriveBlock and
+	// ChainGearshiftBlock, not the separately implemented Chain Conveyor.
+	const ranked = files.filter(path => !path.includes("chain-drive-parity")
+		|| sourceTokens.has("chain") && (sourceTokens.has("drive") || sourceTokens.has("gearshift"))).map(path => ({
 		path,
 		score: tokens(path).filter(token => sourceTokens.has(token)).length
 	})).sort((left, right) => right.score - left.score || left.path.localeCompare(right.path));

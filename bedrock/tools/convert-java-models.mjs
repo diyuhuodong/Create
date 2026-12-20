@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync, inflateSync } from "node:zlib";
+import { bakeCrushingWheelInsert, sourceCrushingWheelCubes } from "./crushing-wheel-source.mjs";
 
 const toolDirectory = dirname(fileURLToPath(import.meta.url));
 const bedrockRoot = resolve(toolDirectory, "..");
@@ -15,7 +16,36 @@ export const JAVA_MODELS = [
 	// geometries in the generated Bedrock pack.
 	{ name: "toolbox", source: "toolbox/block.json", materialName: "toolbox" },
 	{ name: "hand_crank", source: "hand_crank/block.json" },
-	{ name: "shaft", source: "shaft.json" },
+	{ name: "shaft", source: "shaft.json", converter: "kinetic_component_visual_proxy" },
+	{ name: "andesite_encased_shaft_visual", casing: "andesite", converter: "encased_shaft_visual_proxy" },
+	{ name: "brass_encased_shaft_visual", casing: "brass", converter: "encased_shaft_visual_proxy" },
+	// Java's girder-encased shaft is one perpendicular girder beam with a
+	// rotating shaft through its bearing and optional vertical braces.
+	{ name: "metal_girder_encased_shaft_visual", converter: "girder_encased_shaft_visual_proxy" },
+	// Java's EncasedCogRenderer keeps the casing static, rotates a shaftless cog,
+	// and conditionally adds one SHAFT_HALF on either axial face. Generate the
+	// same whole-machine skeleton so Bedrock never has overlapping block/entity
+	// gears or independently animated teeth and shafts.
+	{ name: "andesite_encased_cogwheel_visual", casing: "andesite", converter: "encased_cogwheel_visual_proxy", large: false },
+	{ name: "brass_encased_cogwheel_visual", casing: "brass", converter: "encased_cogwheel_visual_proxy", large: false },
+	{ name: "andesite_encased_large_cogwheel_visual", casing: "andesite", converter: "encased_cogwheel_visual_proxy", large: true },
+	{ name: "brass_encased_large_cogwheel_visual", casing: "brass", converter: "encased_cogwheel_visual_proxy", large: true },
+	// Java renders the gearbox casing as a static block and adds four animated
+	// SHAFT_HALF partials at runtime. Keep dedicated inventory models because the
+	// item includes its two complete crossed axles while the placed block does not.
+	{ name: "gearbox", source: "gearbox/block.json" },
+	{ name: "gearbox_item", source: "gearbox/item.json" },
+	{ name: "vertical_gearbox_item", source: "gearbox/item_vertical.json" },
+	{ name: "gearbox_visual", converter: "gearbox_visual_proxy" },
+	// Clutch and Gearshift are Java split shafts: a fixed powered/unpowered
+	// casing plus two independently rotating SHAFT_HALF partials. Each Bedrock
+	// visual is likewise one whole-machine skeleton with two RPM channels.
+	{ name: "clutch_visual", converter: "controlled_transmission_visual_proxy", transmission: "clutch" },
+	{ name: "gearshift_visual", converter: "controlled_transmission_visual_proxy", transmission: "gearshift" },
+	{ name: "sequenced_gearshift_visual", converter: "controlled_transmission_visual_proxy", transmission: "sequenced_gearshift" },
+	{ name: "rotation_speed_controller_visual", converter: "speed_controller_visual_proxy" },
+	{ name: "encased_chain_drive_visual", converter: "chain_drive_visual_proxy", transmission: "encased_chain_drive" },
+	{ name: "adjustable_chain_gearshift_visual", converter: "chain_drive_visual_proxy", transmission: "adjustable_chain_gearshift" },
 	// The Java motor body is deliberately static while SHAFT_HALF rotates. In
 	// Bedrock both parts live in one visual entity so its orientation, lifetime,
 	// and animation are always a single coherent machine.
@@ -25,8 +55,8 @@ export const JAVA_MODELS = [
 	// Generates one complete entity geometry for each Java model variant, plus a
 	// texture atlas containing the casing, panel, and shaft textures.
 	{ name: "creative_motor_visual", converter: "creative_motor_visual_proxy" },
-	{ name: "cogwheel", source: "cogwheel.json" },
-	{ name: "large_cogwheel", source: "large_cogwheel.json" },
+	{ name: "cogwheel", source: "cogwheel.json", converter: "kinetic_component_visual_proxy" },
+	{ name: "large_cogwheel", source: "large_cogwheel.json", converter: "kinetic_component_visual_proxy" },
 	{ name: "water_wheel", source: "water_wheel/block.json" },
 	{ name: "millstone", source: "millstone/block.json" },
 	{ name: "mechanical_press", source: "mechanical_press/block.json" },
@@ -163,6 +193,12 @@ export const JAVA_MODELS = [
 	{ name: "metal_girder_x", source: "metal_girder/block_x.json" },
 	{ name: "metal_girder_z", source: "metal_girder/block_z.json" },
 	{ name: "metal_girder_cross", source: "metal_girder/block_cross.json" },
+	{ name: "metal_girder_x_top", base: "block_x.json", braces: ["block_top.json"], converter: "girder_connected_proxy" },
+	{ name: "metal_girder_x_bottom", base: "block_x.json", braces: ["block_bottom.json"], converter: "girder_connected_proxy" },
+	{ name: "metal_girder_x_top_bottom", base: "block_x.json", braces: ["block_top.json", "block_bottom.json"], converter: "girder_connected_proxy" },
+	{ name: "metal_girder_z_top", base: "block_z.json", braces: ["block_top.json"], converter: "girder_connected_proxy" },
+	{ name: "metal_girder_z_bottom", base: "block_z.json", braces: ["block_bottom.json"], converter: "girder_connected_proxy" },
+	{ name: "metal_girder_z_top_bottom", base: "block_z.json", braces: ["block_top.json", "block_bottom.json"], converter: "girder_connected_proxy" },
 	{ name: "depot", source: "depot/block.json" },
 	{ name: "belt", source: "belt/middle.json" },
 	{ name: "belt_start", source: "belt/start.json" },
@@ -396,6 +432,16 @@ export const JAVA_MODELS = [
 export function plannedGeometryIdentifiers() {
 	const identifiers = new Set(JAVA_MODELS.map(entry => `geometry.createbedrock.${entry.name}`));
 	for (const entry of JAVA_MODELS) {
+		if (entry.converter === "encased_cogwheel_visual_proxy")
+			identifiers.add(`geometry.createbedrock.${entry.name}_item`);
+		if (entry.converter === "girder_encased_shaft_visual_proxy")
+			identifiers.add(`geometry.createbedrock.${entry.name}_item`);
+		if (entry.converter === "controlled_transmission_visual_proxy")
+			identifiers.add(`geometry.createbedrock.${entry.transmission}_item`);
+		if (entry.converter === "chain_drive_visual_proxy")
+			identifiers.add(`geometry.createbedrock.${entry.transmission}_item`);
+		if (entry.converter === "speed_controller_visual_proxy")
+			identifiers.add("geometry.createbedrock.rotation_speed_controller_item");
 		if (!entry.name.startsWith("fluid_tank"))
 			continue;
 		for (const level of [1, 2, 3, 4])
@@ -572,106 +618,493 @@ function cube(origin, size, material, rotation) {
 	};
 }
 
-// Bedrock's poly_mesh is deprecated and rejected by current content tooling.
-// This cube reconstruction is measured from Create's crushing_wheel.obj:
-// - its octagonal outer teeth reach +/-1.070326 blocks from the centre;
-// - the stone wheel occupies y=0.119..0.881 (12.192 pixels), not a full block;
-// - the source is a continuous circular crusher plate with teeth only at its rim.
-// A block's geometry is limited to 30 pixels across, so the static block is
-// reduced only in X/Z. The dynamic entity uses the original Java dimensions.
+// Static item/block geometry must fit Bedrock's 30px envelope. The animated
+// entity retains Java's full 34.250432px footprint and source surface layout.
 const CRUSHING_WHEEL_SOURCE = Object.freeze({
-	bodyHeight: 12.192,
-	bodyY: 1.904,
-	coreRadius: 4,
-	outerRadius: 17.125216,
-	staticFootprintScale: 30 / 34.250432,
-	segments: 16,
-	toothSkew: -12,
-	insertDiameter: 28,
+	staticFootprintScale: 29.5 / 36,
 	insertTextureSize: 16
 });
-
-function scaleCrushingWheelCube({ origin, size, material, rotation }, footprintScale) {
-	const scale = (value, axis) => axis === 1 ? value : value * footprintScale;
-	const scaled = cube(origin.map(scale), size.map(scale), material, rotation);
-	return scaled;
-}
-
-function crushingWheelRing({ footprintScale, material, radialEnd, radialStart, tangentialWidth, y = CRUSHING_WHEEL_SOURCE.bodyY, height = CRUSHING_WHEEL_SOURCE.bodyHeight }) {
-	const radialDepth = radialEnd - radialStart;
-	return Array.from({ length: CRUSHING_WHEEL_SOURCE.segments }, (_, index) => scaleCrushingWheelCube({
-		origin: [-tangentialWidth / 2, y, -radialEnd],
-		size: [tangentialWidth, height, radialDepth],
-		material,
-		rotation: [0, index * 360 / CRUSHING_WHEEL_SOURCE.segments, 0]
-	}, footprintScale));
-}
-
-function crushingWheelDisc(footprintScale) {
-	// Java's top view is one continuous insert texture with one central wooden
-	// motif. The cuboids only approximate its circular outline; their top UVs
-	// must form one texture space, otherwise each band repeats that wooden motif.
-	const bands = [
-		[-14, -12, 5.2], [-12, -10, 8.6], [-10, -8, 10.8],
-		[-8, -6, 12.5], [-6, -4, 13.5], [-4, 4, 14],
-		[4, 6, 13.5], [6, 8, 12.5], [8, 10, 10.8],
-		[10, 12, 8.6], [12, 14, 5.2]
-	];
-	return bands.map(([start, end, halfWidth]) => {
-		const origin = [-halfWidth, CRUSHING_WHEEL_SOURCE.bodyY, start];
-		const size = [halfWidth * 2, CRUSHING_WHEEL_SOURCE.bodyHeight, end - start];
-		const disc = scaleCrushingWheelCube({ origin, size, material: "crushing_wheel_insert" }, footprintScale);
-		const diameter = CRUSHING_WHEEL_SOURCE.insertDiameter;
-		const textureSize = CRUSHING_WHEEL_SOURCE.insertTextureSize;
-		// Use the cube's original, unscaled placement for UVs. The static proxy
-		// and dynamic entity can have different footprints without changing where
-		// the one centre texture lands.
-		disc.uv.up = face("crushing_wheel_insert", [
-			(origin[0] + diameter / 2) * textureSize / diameter,
-			(origin[2] + diameter / 2) * textureSize / diameter
-		], [size[0] * textureSize / diameter, size[2] * textureSize / diameter]);
-		return disc;
-	});
-}
-
-function crushingWheelGroups(footprintScale) {
-	const disc = crushingWheelDisc(footprintScale);
-	// One identical tooth is repeated at 22.5-degree intervals. This is the
-	// deliberate visual skeleton; OBJ material patches are not tooth geometry.
-	const stoneTeeth = crushingWheelRing({
-		footprintScale,
-		material: "crushing_wheel_plates",
-		radialStart: 14.16,
-		radialEnd: CRUSHING_WHEEL_SOURCE.outerRadius,
-		tangentialWidth: 4.4
-	});
-	const core = scaleCrushingWheelCube({
-		origin: [-CRUSHING_WHEEL_SOURCE.coreRadius, 1, -CRUSHING_WHEEL_SOURCE.coreRadius],
-		size: [8, 14, 8],
-		material: "spruce_log_top"
-	}, footprintScale);
-	const axle = scaleCrushingWheelCube({
-		origin: [-2, 0, -2],
-		size: [4, 16, 4],
-		material: "axis"
-	}, footprintScale);
-	axle.uv.up.material_instance = "axis_top";
-	axle.uv.down.material_instance = "axis_top";
-	return {
-		disc,
-		teeth: stoneTeeth,
-		core: [core],
-		axle: [axle]
-	};
-}
-
-function crushingWheelCubes(footprintScale) {
-	return Object.values(crushingWheelGroups(footprintScale)).flat();
-}
 
 function assertCrushingWheelObj(source) {
 	if (typeof source !== "string" || !/^v\s/m.test(source) || !/^f\s/m.test(source) || !/^usemtl\s/m.test(source))
 		throw new TypeError("Crushing Wheel OBJ must contain vertices, faces, and material groups");
+}
+
+const KINETIC_COMPONENT_ATLAS_TEXTURES = Object.freeze([
+	"axis", "axis_top", "cogwheel_axis", "cogwheel", "large_cogwheel",
+	"andesite_casing", "gearbox", "brass_casing", "brass_gearbox",
+	"andesite_encased_cogwheel_side", "andesite_encased_cogwheel_side_connected",
+	"brass_encased_cogwheel_side", "brass_encased_cogwheel_side_connected",
+	"stripped_spruce_log_top", "stripped_dark_oak_log_top", "girder"
+]);
+const KINETIC_COMPONENT_TEXTURE_SIZES = Object.freeze({
+	axis: 16,
+	axis_top: 16,
+	cogwheel_axis: 16,
+	cogwheel: 32,
+	large_cogwheel: 32,
+	andesite_casing: 16,
+	gearbox: 16,
+	brass_casing: 16,
+	brass_gearbox: 16,
+	andesite_encased_cogwheel_side: 16,
+	andesite_encased_cogwheel_side_connected: 32,
+	brass_encased_cogwheel_side: 16,
+	brass_encased_cogwheel_side_connected: 32,
+	stripped_spruce_log_top: 16,
+	stripped_dark_oak_log_top: 16,
+	girder: 32
+});
+const KINETIC_COMPONENT_ATLAS_TILE_SIZE = 32;
+
+function kineticComponentAtlasFace(faceDefinition, textures) {
+	const texture = materialName(resolveTexture(faceDefinition.texture, textures, {}));
+	const textureIndex = KINETIC_COMPONENT_ATLAS_TEXTURES.indexOf(texture);
+	if (textureIndex < 0)
+		throw new RangeError(`Kinetic component visual cannot atlas Java texture ${texture}`);
+	const scale = KINETIC_COMPONENT_ATLAS_TILE_SIZE / KINETIC_COMPONENT_TEXTURE_SIZES[texture];
+	const converted = convertFace(faceDefinition, textures, {}, "default");
+	converted.uv = [textureIndex * KINETIC_COMPONENT_ATLAS_TILE_SIZE + converted.uv[0] * scale, converted.uv[1] * scale];
+	converted.uv_size = converted.uv_size.map(value => value * scale);
+	return converted;
+}
+
+function kineticComponentAtlasCube(element, textures) {
+	if (!Array.isArray(element?.from) || !Array.isArray(element?.to))
+		throw new TypeError("Kinetic component visual requires Java model element bounds");
+	return {
+		origin: [element.from[0] - 8, element.from[1], element.from[2] - 8],
+		size: element.to.map((coordinate, index) => coordinate - element.from[index]),
+		uv: Object.fromEntries(Object.entries(element.faces ?? {})
+			.map(([direction, faceDefinition]) => [direction, kineticComponentAtlasFace(faceDefinition, textures)])),
+		...convertRotation(element.rotation)
+	};
+}
+
+// Shaft and cog models are copied directly from Create Java, but Bedrock entity
+// rendering needs one texture and a stable parent/child transform. The root owns
+// axis orientation while the child owns the complete rotating assembly, so the
+// axle, hub and teeth can never drift apart or inherit conflicting Euler angles.
+export function convertKineticComponentVisual({ identifier, model }) {
+	if (!identifier || modelParts(model).length === 0)
+		throw new TypeError("Kinetic component visual conversion requires an identifier and Java model elements");
+	const cubes = modelParts(model).flatMap(part => part.elements
+		.map(element => kineticComponentAtlasCube(element, part.textures)));
+	return {
+		format_version: "1.21.0",
+		"minecraft:geometry": [{
+			description: {
+				identifier,
+				texture_width: KINETIC_COMPONENT_ATLAS_TEXTURES.length * KINETIC_COMPONENT_ATLAS_TILE_SIZE,
+				texture_height: KINETIC_COMPONENT_ATLAS_TILE_SIZE,
+				visible_bounds_width: 3,
+				visible_bounds_height: 3,
+				visible_bounds_offset: [0, 0.5, 0]
+			},
+			bones: [
+				{ name: "kinetic_visual_root", pivot: [0, 8, 0] },
+				{ name: "kinetic_visual_rotor", parent: "kinetic_visual_root", pivot: [0, 8, 0], cubes }
+			]
+		}]
+	};
+}
+
+// Java keeps an Encased Shaft's casing in the block model and renders the
+// shaft through the kinetic renderer. Bedrock needs both pieces in one entity
+// so the fixed casing and rotating shaft always share an axis and lifecycle.
+export function convertEncasedShaftVisual({ identifier, casingModel, shaftModel }) {
+	if (!identifier || modelParts(casingModel).length === 0 || modelParts(shaftModel).length === 0)
+		throw new TypeError("Encased Shaft visual conversion requires an identifier, casing elements, and shaft elements");
+	const casingCubes = modelParts(casingModel).flatMap(part => part.elements
+		.map(element => kineticComponentAtlasCube(element, part.textures)));
+	const shaftCubes = modelParts(shaftModel).flatMap(part => part.elements
+		.map(element => kineticComponentAtlasCube(element, part.textures)));
+	return {
+		format_version: "1.21.0",
+		"minecraft:geometry": [{
+			description: {
+				identifier,
+				texture_width: KINETIC_COMPONENT_ATLAS_TEXTURES.length * KINETIC_COMPONENT_ATLAS_TILE_SIZE,
+				texture_height: KINETIC_COMPONENT_ATLAS_TILE_SIZE,
+				visible_bounds_width: 3,
+				visible_bounds_height: 3,
+				visible_bounds_offset: [0, 0.5, 0]
+			},
+			bones: [
+				{ name: "kinetic_visual_root", pivot: [0, 8, 0] },
+				{ name: "encased_shaft_casing", parent: "kinetic_visual_root", pivot: [0, 8, 0], cubes: casingCubes },
+				{ name: "kinetic_visual_rotor", parent: "kinetic_visual_root", pivot: [0, 8, 0], cubes: shaftCubes }
+			]
+		}]
+	};
+}
+
+// GirderEncasedShaftBlock's generated multipart state uses block.json for a
+// Z-axis shaft, rotates that part 90 degrees around Y for X, and independently
+// adds block_top/block_bottom. Keep the complete assembly in one entity: the
+// root changes the horizontal axis, the girder and braces stay fixed, and the
+// Java shaft is the only rotating child.
+export function convertGirderEncasedShaftVisual({ identifier, casingModel, topModel, bottomModel, shaftModel }) {
+	if (!identifier || modelParts(casingModel).length === 0 || modelParts(topModel).length === 0
+		|| modelParts(bottomModel).length === 0 || modelParts(shaftModel).length === 0)
+		throw new TypeError("Metal Girder Encased Shaft conversion requires casing, top, bottom, and shaft elements");
+	const cubes = model => modelParts(model).flatMap(part => part.elements
+		.map(element => kineticComponentAtlasCube(element, part.textures)));
+	const casingCubes = cubes(casingModel);
+	const topCubes = cubes(topModel);
+	const bottomCubes = cubes(bottomModel);
+	const shaftCubes = cubes(shaftModel);
+	const description = {
+		texture_width: KINETIC_COMPONENT_ATLAS_TEXTURES.length * KINETIC_COMPONENT_ATLAS_TILE_SIZE,
+		texture_height: KINETIC_COMPONENT_ATLAS_TILE_SIZE,
+		visible_bounds_width: 3,
+		visible_bounds_height: 3,
+		visible_bounds_offset: [0, 0.5, 0]
+	};
+	return {
+		visual: {
+			format_version: "1.21.0",
+			"minecraft:geometry": [{
+				description: { identifier, ...description },
+				bones: [
+					{ name: "girder_visual_root", pivot: [0, 8, 0] },
+					{ name: "girder_visual_casing", parent: "girder_visual_root", pivot: [0, 8, 0], cubes: casingCubes },
+					{ name: "girder_visual_top_brace", parent: "girder_visual_root", pivot: [0, 8, 0], cubes: topCubes },
+					{ name: "girder_visual_bottom_brace", parent: "girder_visual_root", pivot: [0, 8, 0], cubes: bottomCubes },
+					{ name: "girder_visual_shaft_orientation", parent: "girder_visual_root", pivot: [0, 8, 0], rotation: [90, 0, 0] },
+					{ name: "kinetic_visual_rotor", parent: "girder_visual_shaft_orientation", pivot: [0, 8, 0], cubes: shaftCubes }
+				]
+			}]
+		},
+		item: {
+			format_version: "1.21.0",
+			"minecraft:geometry": [{
+				description: { identifier: `${identifier}_item`, ...description },
+				bones: [
+					{ name: "girder_item_root", pivot: [0, 8, 0] },
+					{ name: "girder_item_casing", parent: "girder_item_root", pivot: [0, 8, 0], cubes: casingCubes },
+					{ name: "girder_item_shaft_orientation", parent: "girder_item_root", pivot: [0, 8, 0], rotation: [90, 0, 0] },
+					{ name: "girder_item_shaft", parent: "girder_item_shaft_orientation", pivot: [0, 8, 0], cubes: shaftCubes }
+				]
+			}]
+		}
+	};
+}
+
+// A single geometry contains all four Java casing states. A lightweight
+// animation selects exactly one casing and independently reveals the two
+// rotating SHAFT_HALF children from TOP_SHAFT/BOTTOM_SHAFT entity properties.
+export function convertEncasedCogwheelVisual({ identifier, casingModels, cogModel, shaftModel, itemModel }) {
+	if (!identifier || !casingModels || modelParts(cogModel).length === 0
+		|| modelParts(shaftModel).length === 0 || modelParts(itemModel).length === 0)
+		throw new TypeError("Encased Cogwheel visual conversion requires an identifier, four casings, cog, shaft-half, and item models");
+	const casingEntries = ["none", "top", "bottom", "top_bottom"].map(name => {
+		const model = casingModels[name];
+		if (modelParts(model).length === 0)
+			throw new TypeError(`Encased Cogwheel visual is missing the ${name} casing model`);
+		return {
+			name,
+			cubes: modelParts(model).flatMap(part => part.elements
+				.map(element => kineticComponentAtlasCube(element, part.textures)))
+		};
+	});
+	const cogCubes = modelParts(cogModel).flatMap(part => part.elements
+		.map(element => kineticComponentAtlasCube(element, part.textures)));
+	const shaftCubes = modelParts(shaftModel).flatMap(part => part.elements
+		.map(element => kineticComponentAtlasCube(element, part.textures)));
+	const itemCubes = modelParts(itemModel).flatMap(part => part.elements
+		.map(element => kineticComponentAtlasCube(element, part.textures)));
+	const description = {
+		texture_width: KINETIC_COMPONENT_ATLAS_TEXTURES.length * KINETIC_COMPONENT_ATLAS_TILE_SIZE,
+		texture_height: KINETIC_COMPONENT_ATLAS_TILE_SIZE,
+		visible_bounds_width: 4,
+		visible_bounds_height: 3,
+		visible_bounds_offset: [0, 0.5, 0]
+	};
+	return {
+		visual: {
+			format_version: "1.21.0",
+			"minecraft:geometry": [{
+				description: { identifier, ...description },
+				bones: [
+					{ name: "kinetic_visual_root", pivot: [0, 8, 0] },
+					...casingEntries.map(({ name, cubes }) => ({
+						name: `encased_cogwheel_casing_${name}`,
+						parent: "kinetic_visual_root",
+						pivot: [0, 8, 0],
+						cubes
+					})),
+					{ name: "kinetic_visual_rotor", parent: "kinetic_visual_root", pivot: [0, 8, 0], cubes: cogCubes },
+					{ name: "encased_cogwheel_top_orientation", parent: "kinetic_visual_rotor", pivot: [0, 8, 0], rotation: [90, 0, 0] },
+					{ name: "encased_cogwheel_top_shaft", parent: "encased_cogwheel_top_orientation", pivot: [0, 8, 0], cubes: shaftCubes },
+					{ name: "encased_cogwheel_bottom_orientation", parent: "kinetic_visual_rotor", pivot: [0, 8, 0], rotation: [-90, 0, 0] },
+					{ name: "encased_cogwheel_bottom_shaft", parent: "encased_cogwheel_bottom_orientation", pivot: [0, 8, 0], cubes: shaftCubes }
+				]
+			}]
+		},
+		item: {
+			format_version: "1.21.0",
+			"minecraft:geometry": [{
+				description: { identifier: `${identifier}_item`, ...description },
+				bones: [{ name: "encased_cogwheel_item", pivot: [0, 8, 0], cubes: itemCubes }]
+			}]
+		}
+	};
+}
+
+const GEARBOX_PORTS = Object.freeze([
+	// Bedrock bones reverse X/Y Euler signs and yaw-zero entities map local
+	// +Z to world north. These are world-facing ports, not Java Euler angles.
+	{ name: "down", axis: "y", rotation: [-90, 0, 0] },
+	{ name: "up", axis: "y", rotation: [90, 0, 0] },
+	{ name: "north", axis: "z", rotation: [0, 0, 0] },
+	{ name: "south", axis: "z", rotation: [0, 180, 0] },
+	{ name: "west", axis: "x", rotation: [0, -90, 0] },
+	{ name: "east", axis: "x", rotation: [0, 90, 0] }
+]);
+
+const GEARBOX_CASING_ROTATIONS = Object.freeze({
+	x: [0, 0, 90],
+	y: [0, 0, 0],
+	z: [90, 0, 0]
+});
+
+// Bedrock custom-block faces can occlude an entity that only draws Java's
+// SHAFT_HALF inside the block volume. Render the Java casing and all four
+// half-shafts as one skeleton, just like the Creative Motor whole-machine
+// visual, so the one-pixel shaft reveal remains visible without extending the
+// shaft beyond Java's block boundary.
+export function convertGearboxVisual({ identifierPrefix, casingModel, shaftModel }) {
+	if (!identifierPrefix || modelParts(casingModel).length === 0 || modelParts(shaftModel).length === 0)
+		throw new TypeError("Gearbox visual conversion requires an identifier prefix plus Java casing and shaft-half elements");
+	const casingCubes = modelParts(casingModel).flatMap(part => part.elements
+		.map(element => kineticComponentAtlasCube(element, part.textures)));
+	const shaftCubes = modelParts(shaftModel).flatMap(part => part.elements
+		.map(element => kineticComponentAtlasCube(element, part.textures)));
+	return Object.fromEntries(["x", "y", "z"].map(boxAxis => [boxAxis, {
+		format_version: "1.21.0",
+		"minecraft:geometry": [{
+			description: {
+				identifier: `${identifierPrefix}_${boxAxis}`,
+				texture_width: KINETIC_COMPONENT_ATLAS_TEXTURES.length * KINETIC_COMPONENT_ATLAS_TILE_SIZE,
+				texture_height: KINETIC_COMPONENT_ATLAS_TILE_SIZE,
+				visible_bounds_width: 3,
+				visible_bounds_height: 3,
+				visible_bounds_offset: [0, 0.5, 0]
+			},
+			bones: [
+				{ name: "gearbox_root", pivot: [0, 8, 0] },
+				{ name: "gearbox_casing_orientation", parent: "gearbox_root", pivot: [0, 8, 0], rotation: GEARBOX_CASING_ROTATIONS[boxAxis] },
+				{ name: "gearbox_casing", parent: "gearbox_casing_orientation", pivot: [0, 8, 0], cubes: casingCubes },
+				...GEARBOX_PORTS.filter(port => port.axis !== boxAxis).flatMap(port => [
+					{ name: `gearbox_${port.name}_orientation`, parent: "gearbox_root", pivot: [0, 8, 0], rotation: port.rotation },
+					{ name: `gearbox_${port.name}_shaft`, parent: `gearbox_${port.name}_orientation`, pivot: [0, 8, 0], cubes: shaftCubes }
+				])
+			]
+		}]
+	}]));
+}
+
+const CONTROLLED_TRANSMISSION_ATLAS_TEXTURES = Object.freeze([
+	"axis", "axis_top", "gearbox", "andesite_funnel_frame",
+	"clutch_off", "clutch_on", "gearshift_off", "gearshift_on",
+	"brass_gearbox", "sequenced_gearshift", "sequenced_gearshift_1", "sequenced_gearshift_2",
+	"sequenced_gearshift_3", "sequenced_gearshift_4", "sequenced_gearshift_5",
+	"rotation_speed_controller", "rotation_speed_controller_top", "brass_block",
+	"brass_funnel_neutral", "brass_casing", "rotation_speed_controller_bracket"
+]);
+const CONTROLLED_TRANSMISSION_TILE_SIZE = 32;
+
+function controlledTransmissionAtlasCube(element, textures) {
+	if (!Array.isArray(element?.from) || !Array.isArray(element?.to))
+		throw new TypeError("Controlled transmission visual requires Java model element bounds");
+	const uv = Object.fromEntries(Object.entries(element.faces ?? {}).map(([direction, faceDefinition]) => {
+		const texture = materialName(resolveTexture(faceDefinition.texture, textures, {}));
+		const textureIndex = CONTROLLED_TRANSMISSION_ATLAS_TEXTURES.indexOf(texture);
+		if (textureIndex < 0)
+			throw new RangeError(`Controlled transmission visual cannot atlas Java texture ${texture}`);
+		const converted = convertFace(faceDefinition, textures, {}, "default");
+		converted.uv = [textureIndex * CONTROLLED_TRANSMISSION_TILE_SIZE + converted.uv[0] * 2, converted.uv[1] * 2];
+		converted.uv_size = converted.uv_size.map(value => value * 2);
+		return [direction, converted];
+	}));
+	const min = element.from.map((coordinate, index) => Math.min(coordinate, element.to[index]));
+	return {
+		origin: [min[0] - 8, min[1], min[2] - 8],
+		size: element.to.map((coordinate, index) => Math.abs(coordinate - element.from[index])),
+		uv,
+		...convertRotation(element.rotation)
+	};
+}
+
+function controlledTransmissionCubes(model) {
+	return modelParts(model).flatMap(part => part.elements.flatMap(element => {
+		const cube = controlledTransmissionAtlasCube(element, part.textures);
+		const reversedAxis = element.from.findIndex((value, index) => value > element.to[index]);
+		if (reversedAxis < 0) return [cube];
+		// Java uses inverted bounds for the recessed bearing faces. Preserve the
+		// location and outward normal of each recessed face with a thin positive
+		// cuboid rather than placing a cap at the block's outside surface.
+		const [negative, positive] = [["west", "east"], ["down", "up"], ["north", "south"]][reversedAxis];
+		const recessFaces = [];
+		for (const direction of [negative, positive]) {
+			if (!cube.uv[direction]) continue;
+			const origin = [...cube.origin];
+			const size = [...cube.size];
+			const plane = direction === positive ? origin[reversedAxis] : origin[reversedAxis] + size[reversedAxis];
+			size[reversedAxis] = 0.01;
+			origin[reversedAxis] = plane - (direction === positive ? 0.01 : 0);
+			recessFaces.push({ ...cube, origin, size, uv: { [direction]: cube.uv[direction] } });
+			delete cube.uv[direction];
+		}
+		return [cube, ...recessFaces];
+	}));
+}
+
+// Both Java blocks use their Y-axis casing model and blockstate rotations,
+// while the renderer adds one half-shaft at each axis end. Keep all six
+// possible port bones in the one geometry and let the animation expose only
+// the selected axis pair; this avoids block/entity overlap and preserves the
+// source-side rotation of a disengaged Clutch.
+export function convertControlledTransmissionVisual({ identifier, casingOffModel, casingOnModel, itemModel, shaftModel, stageModels }) {
+	if (!identifier || [casingOffModel, casingOnModel, itemModel, shaftModel].some(model => modelParts(model).length === 0))
+		throw new TypeError("Controlled transmission conversion requires two casings, an item model, and shaft-half elements");
+	const description = {
+		texture_width: CONTROLLED_TRANSMISSION_ATLAS_TEXTURES.length * CONTROLLED_TRANSMISSION_TILE_SIZE,
+		texture_height: CONTROLLED_TRANSMISSION_TILE_SIZE,
+		visible_bounds_width: 3,
+		visible_bounds_height: 3,
+		visible_bounds_offset: [0, 0.5, 0]
+	};
+	const shaftCubes = controlledTransmissionCubes(shaftModel);
+	return {
+		visual: {
+			format_version: "1.21.0",
+			"minecraft:geometry": [{
+				description: { identifier, ...description },
+				bones: [
+					{ name: "controlled_transmission_root", pivot: [0, 8, 0] },
+					...(stageModels ? stageModels.map((model, stage) => ({
+						name: `sequence_casing_${stage}`, parent: "controlled_transmission_root", pivot: [0, 8, 0], cubes: controlledTransmissionCubes(model)
+					})) : [
+						{ name: "controlled_transmission_casing_off", parent: "controlled_transmission_root", pivot: [0, 8, 0], cubes: controlledTransmissionCubes(casingOffModel) },
+						{ name: "controlled_transmission_casing_on", parent: "controlled_transmission_root", pivot: [0, 8, 0], cubes: controlledTransmissionCubes(casingOnModel) }
+					]),
+					...GEARBOX_PORTS.flatMap(port => [
+						{ name: `controlled_transmission_${port.name}_orientation`, parent: "controlled_transmission_root", pivot: [0, 8, 0], rotation: port.rotation },
+						{ name: `controlled_transmission_${port.name}_shaft`, parent: `controlled_transmission_${port.name}_orientation`, pivot: [0, 8, 0], cubes: shaftCubes }
+					])
+				]
+			}]
+		},
+		item: {
+			format_version: "1.21.0",
+			"minecraft:geometry": [{
+				description: { identifier: identifier.replace(/_visual$/, "_item"), ...description },
+				bones: [{ name: "controlled_transmission_item", pivot: [0, 8, 0], cubes: controlledTransmissionCubes(itemModel) }]
+			}]
+		}
+	};
+}
+
+export function convertSpeedControllerVisual({ casing, bracket, item, shaft }) {
+	const description = {
+		texture_width: CONTROLLED_TRANSMISSION_ATLAS_TEXTURES.length * CONTROLLED_TRANSMISSION_TILE_SIZE,
+		texture_height: CONTROLLED_TRANSMISSION_TILE_SIZE,
+		visible_bounds_width: 3, visible_bounds_height: 4, visible_bounds_offset: [0, 1, 0]
+	};
+	const geometry = (identifier, bones) => ({
+		format_version: "1.21.0",
+		"minecraft:geometry": [{ description: { identifier, ...description }, bones }]
+	});
+	return {
+		visual: geometry("geometry.createbedrock.rotation_speed_controller_visual", [
+			{ name: "controller_root", pivot: [0, 8, 0] },
+			{ name: "controller_casing", parent: "controller_root", pivot: [0, 8, 0], cubes: controlledTransmissionCubes(casing) },
+			{ name: "controller_shaft_orientation", parent: "controller_root", pivot: [0, 8, 0], rotation: [90, 0, 0] },
+			{ name: "controller_shaft", parent: "controller_shaft_orientation", pivot: [0, 8, 0], cubes: controlledTransmissionCubes(shaft) },
+			{ name: "controller_bracket", pivot: [0, 24, 0], cubes: controlledTransmissionCubes(bracket).map(cube => ({
+				...cube, origin: [cube.origin[0], cube.origin[1] + 16, cube.origin[2]],
+				...(cube.pivot ? { pivot: [cube.pivot[0], cube.pivot[1] + 16, cube.pivot[2]] } : {})
+			})) }
+		]),
+		item: geometry("geometry.createbedrock.rotation_speed_controller_item", [
+			{ name: "controller_item", pivot: [0, 8, 0], cubes: controlledTransmissionCubes(item) }
+		])
+	};
+}
+
+const CHAIN_DRIVE_ATLAS_TEXTURES = Object.freeze([
+	"axis", "axis_top", "gearbox", "encased_chain_drive", "encased_chain_drive_end",
+	"encased_chain_drive_middle", "adjustable_chain_gearshift", "adjustable_chain_gearshift_powered"
+]);
+const CHAIN_DRIVE_MODEL_VARIANTS = Object.freeze([
+	"single", "end_vertical", "end_horizontal", "middle_vertical", "middle_horizontal"
+]);
+
+function chainDriveAtlasCube(element, textures) {
+	if (!Array.isArray(element?.from) || !Array.isArray(element?.to))
+		throw new TypeError("Chain Drive visual requires Java model element bounds");
+	const uv = Object.fromEntries(Object.entries(element.faces ?? {}).map(([direction, faceDefinition]) => {
+		const texture = materialName(resolveTexture(faceDefinition.texture, textures, {}));
+		const index = CHAIN_DRIVE_ATLAS_TEXTURES.indexOf(texture);
+		if (index < 0) throw new RangeError(`Chain Drive visual cannot atlas Java texture ${texture}`);
+		const converted = convertFace(faceDefinition, textures, {}, "default");
+		converted.uv = [index * 32 + converted.uv[0] * 2, converted.uv[1] * 2];
+		converted.uv_size = converted.uv_size.map(value => value * 2);
+		return [direction, converted];
+	}));
+	return {
+		origin: [element.from[0] - 8, element.from[1], element.from[2] - 8],
+		size: element.to.map((coordinate, index) => coordinate - element.from[index]),
+		uv,
+		...convertRotation(element.rotation)
+	};
+}
+
+function chainDriveCubes(model) {
+	return modelParts(model).flatMap(part => part.elements.map(element => chainDriveAtlasCube(element, part.textures)));
+}
+
+export function convertChainDriveVisual({ identifier, casingOffModels, casingOnModels, itemModel, shaftModel }) {
+	if (!identifier || !casingOffModels || !casingOnModels || modelParts(itemModel).length === 0 || modelParts(shaftModel).length === 0)
+		throw new TypeError("Chain Drive conversion requires all casing variants, an item model, and shaft elements");
+	for (const variant of CHAIN_DRIVE_MODEL_VARIANTS)
+		if (modelParts(casingOffModels[variant]).length === 0 || modelParts(casingOnModels[variant]).length === 0)
+			throw new TypeError(`Chain Drive conversion is missing ${variant}`);
+	const description = {
+		texture_width: CHAIN_DRIVE_ATLAS_TEXTURES.length * 32,
+		texture_height: 32,
+		visible_bounds_width: 3,
+		visible_bounds_height: 3,
+		visible_bounds_offset: [0, 0.5, 0]
+	};
+	return {
+		visual: {
+			format_version: "1.21.0",
+			"minecraft:geometry": [{
+				description: { identifier, ...description },
+				bones: [
+					{ name: "chain_drive_root", pivot: [0, 8, 0] },
+					...CHAIN_DRIVE_MODEL_VARIANTS.flatMap(variant => ["off", "on"].map(power => ({
+						name: `chain_drive_${variant}_${power}`,
+						parent: "chain_drive_root",
+						pivot: [0, 8, 0],
+						cubes: chainDriveCubes((power === "on" ? casingOnModels : casingOffModels)[variant])
+					}))),
+					{ name: "chain_drive_shaft_orientation", parent: "chain_drive_root", pivot: [0, 8, 0] },
+					{ name: "chain_drive_shaft", parent: "chain_drive_shaft_orientation", pivot: [0, 8, 0], cubes: chainDriveCubes(shaftModel) }
+				]
+			}]
+		},
+		item: {
+			format_version: "1.21.0",
+			"minecraft:geometry": [{
+				description: { identifier: identifier.replace(/_visual$/, "_item"), ...description },
+				bones: [{ name: "chain_drive_item", pivot: [0, 8, 0], cubes: chainDriveCubes(itemModel) }]
+			}]
+		}
+	};
 }
 
 export function convertCrushingWheelObj({ identifier, source }) {
@@ -690,7 +1123,7 @@ export function convertCrushingWheelObj({ identifier, source }) {
 			bones: [{
 				name: "crushing_wheel",
 				pivot: [0, 8, 0],
-				cubes: crushingWheelCubes(CRUSHING_WHEEL_SOURCE.staticFootprintScale)
+					cubes: sourceCrushingWheelCubes(source, CRUSHING_WHEEL_SOURCE.staticFootprintScale)
 			}]
 		}]
 	};
@@ -713,7 +1146,10 @@ export function convertCrushingWheelControllerProxy(identifier) {
 			},
 			bones: [{
 				name: "crushing_wheel_controller",
-				pivot: [0, 8, 0]
+				pivot: [0, 8, 0],
+				cubes: [{ origin: [-.01, 7.99, -.01], size: [.02, .02, .02], uv: {
+					north: { material_instance: "*", uv: [0, 0], uv_size: [1, 1] }
+				} }]
 			}]
 		}]
 	};
@@ -731,14 +1167,14 @@ const CRUSHING_WHEEL_ATLAS_SOURCE_OVERRIDES = Object.freeze({
 	// The entity atlas needs every source material in one texture image.
 	spruce_log_top: resolve(bedrockRoot, "resource_pack/textures/createbedrock/kinetics/spruce_log_top.png")
 });
-const CRUSHING_WHEEL_ATLAS_TILE_SIZE = 32;
+const CRUSHING_WHEEL_ATLAS_TILE_SIZE = 512;
 
 // The placed block needs to remain inside Bedrock's block-geometry envelope,
 // but its dynamic entity does not. It therefore uses the source-calibrated
 // wheel unchanged, including the thin circular stone body, rim teeth, wood core,
-// exposed axle, and full 34.250432-pixel Java footprint. Like the Creative
-// Motor, a root bone owns independently-renderable children and is the only
-// bone the kinetic animation rotates.
+// exposed axle, and full 34.250432-pixel Java footprint. Unlike an assembly
+// of interchangeable parts, Create renders it as one kinetic wheel, so one
+// animated bone owns every cuboid in the visual.
 export function convertCrushingWheelVisual({ identifier, source }) {
 	assertCrushingWheelObj(source);
 	const atlasCube = sourceCube => ({
@@ -756,18 +1192,7 @@ export function convertCrushingWheelVisual({ identifier, source }) {
 			}];
 		}))
 	});
-	const groups = crushingWheelGroups(1);
-	const toothCentreZ = -(14.16 + CRUSHING_WHEEL_SOURCE.outerRadius) / 2;
-	const visualTooth = sourceCube => {
-		// The parent supplies the radial position. A small local yaw creates the
-		// swept, diagonal Create-style tooth instead of a straight spoke.
-		const { pivot, rotation, ...unrotated } = sourceCube;
-		return {
-			...atlasCube(unrotated),
-			pivot: [0, 8, toothCentreZ],
-			rotation: [0, CRUSHING_WHEEL_SOURCE.toothSkew, 0]
-		};
-	};
+	const cubes = sourceCrushingWheelCubes(source).map(atlasCube);
 	return {
 		format_version: "1.21.0",
 		"minecraft:geometry": [{
@@ -781,21 +1206,12 @@ export function convertCrushingWheelVisual({ identifier, source }) {
 			},
 			bones: [
 				{ name: "crushing_wheel_orientation", pivot: [0, 8, 0] },
-				{ name: "crushing_wheel", parent: "crushing_wheel_orientation", pivot: [0, 8, 0] },
-				...Object.entries(groups).filter(([name]) => name !== "teeth").map(([name, cubes]) => ({
-					name: "crushing_wheel_" + name,
-					parent: "crushing_wheel",
+				{
+					name: "crushing_wheel",
+					parent: "crushing_wheel_orientation",
 					pivot: [0, 8, 0],
-					cubes: cubes.map(atlasCube)
-				})),
-				{ name: "crushing_wheel_teeth", parent: "crushing_wheel", pivot: [0, 8, 0] },
-				...groups.teeth.map((tooth, index) => ({
-					name: `crushing_wheel_tooth_${index}`,
-					parent: "crushing_wheel_teeth",
-					pivot: [0, 8, 0],
-					rotation: [0, index * 360 / CRUSHING_WHEEL_SOURCE.segments, 0],
-					cubes: [visualTooth(tooth)]
-				}))
+					cubes
+				}
 			]
 		}]
 	};
@@ -890,18 +1306,20 @@ function creativeMotorShaftCube(model, orientation) {
 	};
 }
 
-const VALUE_BOARD_SEGMENTS = Object.freeze({
-	0: ["a", "b", "c", "d", "e", "f"],
-	1: ["b", "c"],
-	2: ["a", "b", "g", "e", "d"],
-	3: ["a", "b", "g", "c", "d"],
-	4: ["f", "g", "b", "c"],
-	5: ["a", "f", "g", "c", "d"],
-	6: ["a", "f", "g", "e", "c", "d"],
-	7: ["a", "b", "c"],
-	8: ["a", "b", "c", "d", "e", "f", "g"],
-	9: ["a", "b", "c", "d", "f", "g"]
-});
+// Numeric glyph occupancy verified against Java 1.21.1's default ascii.png
+// (128x128, row 3, columns 0..9). Keep a code-native 3D mesh, not a seven-segment display.
+export const MOTOR_JAVA_DIGITS = Object.freeze([
+	[".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."],
+	["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", "#####"],
+	[".###.", "#...#", "....#", "..##.", ".#...", "#...#", "#####"],
+	[".###.", "#...#", "....#", "..##.", "....#", "#...#", ".###."],
+	["...##", "..#.#", ".#..#", "#...#", "#####", "....#", "....#"],
+	["#####", "#....", "####.", "....#", "....#", "#...#", ".###."],
+	["..##.", ".#...", "#....", "####.", "#...#", "#...#", ".###."],
+	["#####", "#...#", "....#", "...#.", "..#..", "..#..", "..#.."],
+	[".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."],
+	[".###.", "#...#", "#...#", ".####", "....#", "...#.", ".##.."]
+]);
 
 function valueBoardCube(origin, size, lit) {
 	const uv = lit ? [1, 0] : [0, 0];
@@ -913,19 +1331,17 @@ function valueBoardCube(origin, size, lit) {
 }
 
 function valueBoardDigitCubes(x, digit) {
-	const segmentBounds = {
-		a: [-1.15, 2.45, 0, 2.3, 0.45, 0.35],
-		b: [1.15, 0.15, 0, 0.45, 2.3, 0.35],
-		c: [1.15, -2.15, 0, 0.45, 2.3, 0.35],
-		d: [-1.15, -2.6, 0, 2.3, 0.45, 0.35],
-		e: [-1.6, -2.15, 0, 0.45, 2.3, 0.35],
-		f: [-1.6, 0.15, 0, 0.45, 2.3, 0.35],
-		g: [-1.15, -0.225, 0, 2.3, 0.45, 0.35]
-	};
-	return VALUE_BOARD_SEGMENTS[digit].map(segment => {
-		const [offsetX, y, z, width, height, depth] = segmentBounds[segment];
-		return valueBoardCube([x + offsetX, y, z], [width, height, depth], true);
-	});
+	const cubes = [];
+	for (const [row, pattern] of MOTOR_JAVA_DIGITS[digit].entries()) {
+		// Merge adjacent pixels into runs, with no overlapping coplanar faces.
+		for (let column = 0; column < pattern.length;) {
+			if (pattern[column] !== "#") { column++; continue; }
+			const start = column;
+			while (pattern[column] === "#") column++;
+			cubes.push(valueBoardCube([x + start - 2.5, 2.5-row, 0], [column-start, 1, .12], true));
+		}
+	}
+	return cubes;
 }
 
 // Java's hover outline shows only the formatted value. Direction is selected
@@ -937,12 +1353,14 @@ export function convertCreativeMotorValueBoard(identifier) {
 		// reads as an opaque black rectangle, so retain only its floating digits
 		// while the player focuses the value box.
 		{ name: "board_root", pivot: [0, 0, 0] },
+		{ name: "board_roll", parent: "board_root", pivot: [0, 0, 0] },
+		{ name: "board_text", parent: "board_roll", pivot: [0, 0, 0] },
 		// ScrollValueRenderer draws a wide, non-filled outline around the Java
 		// value. Four hairline cuboids reproduce that focus cue without creating
 		// a dark panel or blocking the motor beneath it.
 		{
 			name: "board_outline",
-			parent: "board_root",
+			parent: "board_roll",
 			pivot: [0, 0, 0],
 			cubes: [
 				valueBoardCube([-7, 3.15, -0.12], [14, 0.25, 0.22], true),
@@ -952,11 +1370,11 @@ export function convertCreativeMotorValueBoard(identifier) {
 			]
 		}
 	];
-	for (const [place, x] of [["hundreds", -4.7], ["tens", -1.25], ["ones", 2.2]]) {
+	for (const [place, x] of [["hundreds", -6], ["tens", 0], ["ones", 6]]) {
 		for (let digit = 0; digit <= 9; digit++) {
 			bones.push({
 				name: `board_${place}_${digit}`,
-				parent: "board_root",
+				parent: "board_text",
 				pivot: [0, 0, 0],
 				cubes: valueBoardDigitCubes(x, digit)
 			});
@@ -979,7 +1397,16 @@ export function convertCreativeMotorValueBoard(identifier) {
 }
 
 export function creativeMotorValueBoardAnimation() {
+	const hasHundreds = "query.property('createbedrock:digit_hundreds') >= 0";
+	const hasTens = "query.property('createbedrock:digit_tens') >= 0";
+	// ValueBox.TextValueBox: 0.5 * (1/64) * 3 * (9 / textWidth),
+	// with a further half scale for a single digit (6px advance per glyph).
+	const textScale = `${hasHundreds} ? 0.416666667 : 0.625`;
+	const highlight = "query.property('createbedrock:highlighted') ? 1 : 0";
 	const bones = {
+		board_roll: { rotation: [0, 0, "query.property('createbedrock:panel_roll')"] },
+		board_text: { scale: [textScale, textScale, 1], position: [`${hasHundreds} ? 0 : ${hasTens} ? -1.875 : -3.75`, 0, 0] },
+		board_outline: { scale: [highlight, highlight, highlight] },
 		board_root: {
 			// The unscaled glyph geometry is authored in model pixels. Java renders
 			// value text at 1/64 font scale inside a half-block hit target; a 0.45
@@ -1065,7 +1492,7 @@ function paeth(left, above, upperLeft) {
 		: aboveDistance <= upperLeftDistance ? above : upperLeft;
 }
 
-function decodePngRgba(source) {
+export function decodePngRgba(source) {
 	if (source.subarray(0, 8).compare(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) !== 0)
 		throw new TypeError("Creative Motor atlas source is not a PNG");
 	let offset = 8;
@@ -1128,7 +1555,7 @@ function decodePngRgba(source) {
 	return { height: header.height, rgba, width: header.width };
 }
 
-function encodePngRgba({ height, rgba, width }) {
+export function encodePngRgba({ height, rgba, width }) {
 	const scanlines = Buffer.alloc(height * (1 + width * 4));
 	for (let y = 0; y < height; y++) {
 		const targetOffset = y * (1 + width * 4);
@@ -1161,14 +1588,109 @@ async function writeCreativeMotorAtlas(resourcePackRoot) {
 	await writeFile(resolve(textureDirectory, "creative_motor_atlas.png"), encodePngRgba({ height: CREATIVE_MOTOR_ATLAS_TILE_SIZE, rgba, width }));
 }
 
-async function writeCrushingWheelAtlas(resourcePackRoot) {
+async function writeKineticComponentAtlas(resourcePackRoot) {
 	const textureDirectory = resolve(resourcePackRoot, "textures/createbedrock/kinetics");
 	const sourceDirectory = resolve(repositoryRoot, "src/main/resources/assets/create/textures/block");
-	const textures = await Promise.all(CRUSHING_WHEEL_ATLAS_TEXTURES.map(async name => decodePngRgba(await readFile(
-		CRUSHING_WHEEL_ATLAS_SOURCE_OVERRIDES[name] ?? resolve(sourceDirectory, `${name}.png`)
-	))));
+	const loadTexture = async name => {
+		if (name === "stripped_spruce_log_top")
+			return decodePngRgba(await readFile(resolve(bedrockRoot, "resource_pack/textures/createbedrock/kinetics/spruce_log_top.png")));
+		if (name === "stripped_dark_oak_log_top") {
+			// The Java model references Minecraft's vanilla Dark Oak texture,
+			// which Create does not redistribute. Derive the matching dark wood
+			// tone from the checked-in vanilla-compatible spruce tile so the
+			// generated atlas remains deterministic and self-contained.
+			const texture = decodePngRgba(await readFile(resolve(bedrockRoot, "resource_pack/textures/createbedrock/kinetics/spruce_log_top.png")));
+			const rgba = Buffer.from(texture.rgba);
+			for (let i = 0; i < rgba.length; i += 4) {
+				rgba[i] = Math.round(rgba[i] * .48);
+				rgba[i + 1] = Math.round(rgba[i + 1] * .42);
+				rgba[i + 2] = Math.round(rgba[i + 2] * .34);
+			}
+			return { ...texture, rgba };
+		}
+		return decodePngRgba(await readFile(resolve(sourceDirectory, `${name}.png`)));
+	};
+	const textures = await Promise.all(KINETIC_COMPONENT_ATLAS_TEXTURES.map(async name => ({ name, ...await loadTexture(name) })));
+	for (const texture of textures) {
+		const expectedSize = KINETIC_COMPONENT_TEXTURE_SIZES[texture.name];
+		if (texture.width !== expectedSize || texture.height !== expectedSize)
+			throw new TypeError(`Kinetic component atlas source ${texture.name} must remain ${expectedSize} by ${expectedSize} pixels`);
+	}
+	const width = KINETIC_COMPONENT_ATLAS_TEXTURES.length * KINETIC_COMPONENT_ATLAS_TILE_SIZE;
+	const rgba = Buffer.alloc(width * KINETIC_COMPONENT_ATLAS_TILE_SIZE * 4);
+	for (const [index, texture] of textures.entries())
+		for (let y = 0; y < KINETIC_COMPONENT_ATLAS_TILE_SIZE; y++)
+			for (let x = 0; x < KINETIC_COMPONENT_ATLAS_TILE_SIZE; x++) {
+				const sourceX = Math.floor(x * texture.width / KINETIC_COMPONENT_ATLAS_TILE_SIZE);
+				const sourceY = Math.floor(y * texture.height / KINETIC_COMPONENT_ATLAS_TILE_SIZE);
+				const sourceOffset = (sourceY * texture.width + sourceX) * 4;
+				const targetOffset = (y * width + index * KINETIC_COMPONENT_ATLAS_TILE_SIZE + x) * 4;
+				texture.rgba.copy(rgba, targetOffset, sourceOffset, sourceOffset + 4);
+			}
+	await mkdir(textureDirectory, { recursive: true });
+	await writeFile(resolve(textureDirectory, "kinetic_component_atlas.png"), encodePngRgba({
+		height: KINETIC_COMPONENT_ATLAS_TILE_SIZE,
+		rgba,
+		width
+	}));
+}
+
+async function writeControlledTransmissionAtlas(resourcePackRoot) {
+	const textureDirectory = resolve(resourcePackRoot, "textures/createbedrock/kinetics");
+	const sourceDirectory = resolve(repositoryRoot, "src/main/resources/assets/create/textures/block");
+	const textures = await Promise.all(CONTROLLED_TRANSMISSION_ATLAS_TEXTURES.map(async name => ({
+		name,
+		...decodePngRgba(await readFile(resolve(sourceDirectory,
+			["andesite_funnel_frame", "brass_funnel_neutral"].includes(name) ? `funnel/${name}.png` : `${name}.png`)))
+	})));
+	if (!textures.every(texture => [16, 32].includes(texture.width) && texture.height === texture.width))
+		throw new TypeError("Controlled transmission atlas source textures must be 16 or 32 pixels square");
+	const width = textures.length * CONTROLLED_TRANSMISSION_TILE_SIZE;
+	const rgba = Buffer.alloc(width * CONTROLLED_TRANSMISSION_TILE_SIZE * 4);
+	for (const [index, texture] of textures.entries())
+		for (let y = 0; y < CONTROLLED_TRANSMISSION_TILE_SIZE; y++)
+			for (let x = 0; x < CONTROLLED_TRANSMISSION_TILE_SIZE; x++) {
+				const sourceX = Math.floor(x * texture.width / CONTROLLED_TRANSMISSION_TILE_SIZE);
+				const sourceY = Math.floor(y * texture.height / CONTROLLED_TRANSMISSION_TILE_SIZE);
+				const sourceOffset = (sourceY * texture.width + sourceX) * 4;
+				const targetOffset = (y * width + index * CONTROLLED_TRANSMISSION_TILE_SIZE + x) * 4;
+				texture.rgba.copy(rgba, targetOffset, sourceOffset, sourceOffset + 4);
+			}
+	await mkdir(textureDirectory, { recursive: true });
+	await writeFile(resolve(textureDirectory, "controlled_transmission_atlas.png"), encodePngRgba({
+		height: CONTROLLED_TRANSMISSION_TILE_SIZE,
+		rgba,
+		width
+	}));
+}
+
+async function writeChainDriveAtlas(resourcePackRoot) {
+	const textureDirectory = resolve(resourcePackRoot, "textures/createbedrock/kinetics");
+	const sourceDirectory = resolve(repositoryRoot, "src/main/resources/assets/create/textures/block");
+	const textures = await Promise.all(CHAIN_DRIVE_ATLAS_TEXTURES.map(async name => ({
+		name,
+		...decodePngRgba(await readFile(resolve(sourceDirectory, `${name}.png`)))
+	})));
+	if (!textures.every(texture => texture.width === 16 && texture.height === 16))
+		throw new TypeError("Chain Drive atlas source textures must remain 16 by 16 pixels");
+	const width = textures.length * 32;
+	const rgba = Buffer.alloc(width * 32 * 4);
+	for (const [index, texture] of textures.entries())
+		for (let y = 0; y < 32; y++)
+			for (let x = 0; x < 32; x++) {
+				const sourceOffset = (Math.floor(y / 2) * 16 + Math.floor(x / 2)) * 4;
+				const targetOffset = (y * width + index * 32 + x) * 4;
+				texture.rgba.copy(rgba, targetOffset, sourceOffset, sourceOffset + 4);
+			}
+	await mkdir(textureDirectory, { recursive: true });
+	await writeFile(resolve(textureDirectory, "chain_drive_atlas.png"), encodePngRgba({ height: 32, rgba, width }));
+}
+
+export function createCrushingWheelAtlas(objSource, sourceTextures) {
+	const textures = CRUSHING_WHEEL_ATLAS_TEXTURES.map(name => ({ ...sourceTextures[name], rgba: Buffer.from(sourceTextures[name].rgba) }));
 	if (!textures.every(texture => [16, 32].includes(texture.width) && texture.width === texture.height))
 		throw new TypeError("Crushing Wheel atlas source textures must remain square 16 or 32 pixel images");
+	textures[1] = bakeCrushingWheelInsert(objSource, Object.fromEntries(CRUSHING_WHEEL_ATLAS_TEXTURES.map((name, i) => [name, textures[i]])), CRUSHING_WHEEL_ATLAS_TILE_SIZE);
 	const width = textures.length * CRUSHING_WHEEL_ATLAS_TILE_SIZE;
 	const rgba = Buffer.alloc(width * CRUSHING_WHEEL_ATLAS_TILE_SIZE * 4);
 	for (const [index, texture] of textures.entries())
@@ -1179,8 +1701,20 @@ async function writeCrushingWheelAtlas(resourcePackRoot) {
 				const targetOffset = (y * width + index * CRUSHING_WHEEL_ATLAS_TILE_SIZE + x) * 4;
 				texture.rgba.copy(rgba, targetOffset, (sourceY * texture.width + sourceX) * 4, (sourceY * texture.width + sourceX + 1) * 4);
 			}
+	return { cap: textures[1], atlas: { height: CRUSHING_WHEEL_ATLAS_TILE_SIZE, rgba, width } };
+}
+
+async function writeCrushingWheelAtlas(resourcePackRoot) {
+	const textureDirectory = resolve(resourcePackRoot, "textures/createbedrock/kinetics");
+	const sourceDirectory = resolve(repositoryRoot, "src/main/resources/assets/create/textures/block");
+	const textures = Object.fromEntries(await Promise.all(CRUSHING_WHEEL_ATLAS_TEXTURES.map(async name => [name, decodePngRgba(await readFile(
+		CRUSHING_WHEEL_ATLAS_SOURCE_OVERRIDES[name] ?? resolve(sourceDirectory, `${name}.png`)
+	))])));
+	const source = await readFile(resolve(repositoryRoot, "src/main/resources/assets/create/models/block/crushing_wheel/crushing_wheel.obj"), "utf8");
+	const { cap, atlas } = createCrushingWheelAtlas(source, textures);
 	await mkdir(textureDirectory, { recursive: true });
-	await writeFile(resolve(textureDirectory, "crushing_wheel_atlas.png"), encodePngRgba({ height: CRUSHING_WHEEL_ATLAS_TILE_SIZE, rgba, width }));
+	await writeFile(resolve(textureDirectory, "crushing_wheel_insert_baked.png"), encodePngRgba(cap));
+	await writeFile(resolve(textureDirectory, "crushing_wheel_atlas.png"), encodePngRgba(atlas));
 }
 
 // Create renders the burner through several OBJ partials (cage, blaze, rods
@@ -1300,6 +1834,191 @@ export async function convertJavaModels(resourcePackRoot) {
 	await mkdir(entityOutputDirectory, { recursive: true });
 	for (const entry of JAVA_MODELS) {
 		const source = entry.source && resolve(repositoryRoot, entry.sourceRoot ?? "src/main/resources/assets/create/models/block", entry.source);
+		if (entry.converter === "girder_connected_proxy") {
+			const directory = resolve(repositoryRoot, "src/main/resources/assets/create/models/block/metal_girder");
+			const models = await Promise.all([entry.base, ...entry.braces]
+				.map(name => readFile(resolve(directory, name), "utf8").then(JSON.parse)));
+			const model = {
+				textures: Object.assign({}, ...models.map(part => part.textures ?? {})),
+				elements: models.flatMap(part => part.elements ?? [])
+			};
+			const geometry = convertJavaModel({ identifier: `geometry.createbedrock.${entry.name}`, model });
+			await writeFile(resolve(outputDirectory, `${entry.name}.geo.json`), `${JSON.stringify(geometry, null, 2)}\n`);
+			continue;
+		}
+		if (entry.converter === "encased_shaft_visual_proxy") {
+			const modelDirectory = resolve(repositoryRoot, "src/main/resources/assets/create/models/block");
+			const [baseSource, variantSource, shaftSource] = await Promise.all([
+				readFile(resolve(modelDirectory, "encased_shaft/block.json"), "utf8"),
+				readFile(resolve(modelDirectory, `encased_shaft/block_${entry.casing}.json`), "utf8"),
+				readFile(resolve(modelDirectory, "shaft.json"), "utf8")
+			]);
+			const base = JSON.parse(baseSource);
+			const variant = JSON.parse(variantSource);
+			const geometry = convertEncasedShaftVisual({
+				identifier: `geometry.createbedrock.${entry.name}`,
+				casingModel: { ...base, textures: { ...(base.textures ?? {}), ...(variant.textures ?? {}) } },
+				shaftModel: JSON.parse(shaftSource)
+			});
+			await writeFile(resolve(entityOutputDirectory, `${entry.name}.geo.json`), `${JSON.stringify(geometry, null, 2)}\n`);
+			await writeKineticComponentAtlas(resourcePackRoot);
+			continue;
+		}
+		if (entry.converter === "girder_encased_shaft_visual_proxy") {
+			const modelDirectory = resolve(repositoryRoot, "src/main/resources/assets/create/models/block");
+			const load = name => readFile(resolve(modelDirectory, "metal_girder_encased_shaft", name), "utf8").then(JSON.parse);
+			const [casingModel, topModel, bottomModel, shaftModel] = await Promise.all([
+				load("block.json"), load("block_top.json"), load("block_bottom.json"),
+				readFile(resolve(modelDirectory, "shaft.json"), "utf8").then(JSON.parse)
+			]);
+			const converted = convertGirderEncasedShaftVisual({
+				identifier: `geometry.createbedrock.${entry.name}`,
+				casingModel,
+				topModel,
+				bottomModel,
+				shaftModel
+			});
+			await writeFile(resolve(entityOutputDirectory, `${entry.name}.geo.json`), `${JSON.stringify(converted.visual, null, 2)}\n`);
+			await writeFile(resolve(outputDirectory, `${entry.name}_item.geo.json`), `${JSON.stringify(converted.item, null, 2)}\n`);
+			await writeKineticComponentAtlas(resourcePackRoot);
+			continue;
+		}
+		if (entry.converter === "encased_cogwheel_visual_proxy") {
+			const modelDirectory = resolve(repositoryRoot, "src/main/resources/assets/create/models/block");
+			const generatedDirectory = resolve(repositoryRoot, "src/generated/resources/assets/create/models");
+			const family = entry.large ? "encased_large_cogwheel" : "encased_cogwheel";
+			const blockName = `${entry.casing}_encased_${entry.large ? "large_" : ""}cogwheel`;
+			const loadMerged = async suffix => {
+				const base = JSON.parse(await readFile(resolve(modelDirectory, family, `block${suffix}.json`), "utf8"));
+				const variant = JSON.parse(await readFile(resolve(generatedDirectory, "block", `${blockName}${suffix}.json`), "utf8"));
+				return { ...base, textures: { ...(base.textures ?? {}), ...(variant.textures ?? {}) } };
+			};
+			const [none, top, bottom, topBottom, cogModel, shaftModel, itemBase, itemVariant] = await Promise.all([
+				loadMerged(""), loadMerged("_top"), loadMerged("_bottom"), loadMerged("_top_bottom"),
+				readFile(resolve(modelDirectory, entry.large ? "large_cogwheel_shaftless.json" : "cogwheel_shaftless.json"), "utf8").then(JSON.parse),
+				readFile(resolve(modelDirectory, "shaft_half.json"), "utf8").then(JSON.parse),
+				readFile(resolve(modelDirectory, family, "item.json"), "utf8").then(JSON.parse),
+				readFile(resolve(generatedDirectory, "item", `${blockName}.json`), "utf8").then(JSON.parse)
+			]);
+			const converted = convertEncasedCogwheelVisual({
+				identifier: `geometry.createbedrock.${entry.name}`,
+				casingModels: { none, top, bottom, top_bottom: topBottom },
+				cogModel,
+				shaftModel,
+				itemModel: { ...itemBase, textures: { ...(itemBase.textures ?? {}), ...(itemVariant.textures ?? {}) } }
+			});
+			await writeFile(resolve(entityOutputDirectory, `${entry.name}.geo.json`), `${JSON.stringify(converted.visual, null, 2)}\n`);
+			await writeFile(resolve(outputDirectory, `${entry.name}_item.geo.json`), `${JSON.stringify(converted.item, null, 2)}\n`);
+			await writeKineticComponentAtlas(resourcePackRoot);
+			continue;
+		}
+		if (entry.converter === "gearbox_visual_proxy") {
+			const [casingModel, shaftModel] = await Promise.all([
+				readFile(resolve(repositoryRoot, "src/main/resources/assets/create/models/block/gearbox/block.json"), "utf8").then(JSON.parse),
+				readFile(resolve(repositoryRoot, "src/main/resources/assets/create/models/block/shaft_half.json"), "utf8").then(JSON.parse)
+			]);
+			const geometries = convertGearboxVisual({
+				identifierPrefix: "geometry.createbedrock.gearbox_visual",
+				casingModel,
+				shaftModel
+			});
+			for (const [axis, geometry] of Object.entries(geometries))
+				await writeFile(resolve(entityOutputDirectory, `gearbox_visual_${axis}.geo.json`), `${JSON.stringify(geometry, null, 2)}\n`);
+			await writeKineticComponentAtlas(resourcePackRoot);
+			continue;
+		}
+		if (entry.converter === "speed_controller_visual_proxy") {
+			const modelDirectory = resolve(repositoryRoot, "src/main/resources/assets/create/models/block");
+			const load = relative => readFile(resolve(modelDirectory, relative), "utf8").then(JSON.parse);
+			const converted = convertSpeedControllerVisual({
+				casing: await load("rotation_speed_controller/block.json"),
+				bracket: await load("rotation_speed_controller/bracket.json"),
+				item: await load("rotation_speed_controller/item.json"), shaft: await load("shaft.json")
+			});
+			await writeFile(resolve(entityOutputDirectory, `${entry.name}.geo.json`), `${JSON.stringify(converted.visual, null, 2)}\n`);
+			await writeFile(resolve(outputDirectory, "rotation_speed_controller_item.geo.json"), `${JSON.stringify(converted.item, null, 2)}\n`);
+			await writeControlledTransmissionAtlas(resourcePackRoot);
+			continue;
+		}
+		if (entry.converter === "controlled_transmission_visual_proxy") {
+			const modelDirectory = resolve(repositoryRoot, "src/main/resources/assets/create/models/block");
+			const load = relative => readFile(resolve(modelDirectory, relative), "utf8").then(JSON.parse);
+			if (entry.transmission === "sequenced_gearshift") {
+				const idle = await load("sequenced_gearshift/idle.json");
+				const stageModels = await Promise.all(Array.from({ length: 6 }, async (_, stage) => stage === 0 ? idle : ({
+					...idle, textures: { ...idle.textures, ...(await load(`sequenced_gearshift/seq_${stage}.json`)).textures }
+				})));
+				const converted = convertControlledTransmissionVisual({
+					identifier: `geometry.createbedrock.${entry.name}`,
+					casingOffModel: idle, casingOnModel: idle, stageModels,
+					itemModel: await load("sequenced_gearshift/item.json"), shaftModel: await load("shaft_half.json")
+				});
+				await writeFile(resolve(entityOutputDirectory, `${entry.name}.geo.json`), `${JSON.stringify(converted.visual, null, 2)}\n`);
+				await writeFile(resolve(outputDirectory, `${entry.transmission}_item.geo.json`), `${JSON.stringify(converted.item, null, 2)}\n`);
+				await writeControlledTransmissionAtlas(resourcePackRoot);
+				continue;
+			}
+			const [gearshiftBase, baseVariant, poweredVariant, itemModel, shaftModel] = await Promise.all([
+				load("gearshift/block.json"),
+				load(`${entry.transmission}/block.json`),
+				load(`${entry.transmission}/block_powered.json`),
+				load(`${entry.transmission}/item.json`),
+				load("shaft_half.json")
+			]);
+			const casingOffModel = {
+				...gearshiftBase,
+				textures: { ...(gearshiftBase.textures ?? {}), ...(baseVariant.textures ?? {}) }
+			};
+			const casingOnModel = {
+				...casingOffModel,
+				textures: { ...(casingOffModel.textures ?? {}), ...(poweredVariant.textures ?? {}) }
+			};
+			const converted = convertControlledTransmissionVisual({
+				identifier: `geometry.createbedrock.${entry.name}`,
+				casingOffModel,
+				casingOnModel,
+				itemModel,
+				shaftModel
+			});
+			await writeFile(resolve(entityOutputDirectory, `${entry.name}.geo.json`), `${JSON.stringify(converted.visual, null, 2)}\n`);
+			await writeFile(resolve(outputDirectory, `${entry.transmission}_item.geo.json`), `${JSON.stringify(converted.item, null, 2)}\n`);
+			await writeControlledTransmissionAtlas(resourcePackRoot);
+			continue;
+		}
+		if (entry.converter === "chain_drive_visual_proxy") {
+			const modelDirectory = resolve(repositoryRoot, "src/main/resources/assets/create/models/block/encased_chain_drive");
+			const generatedDirectory = resolve(repositoryRoot, "src/generated/resources/assets/create/models");
+			const baseModels = Object.fromEntries(await Promise.all(CHAIN_DRIVE_MODEL_VARIANTS.map(async variant => [
+				variant,
+				JSON.parse(await readFile(resolve(modelDirectory, `${variant}.json`), "utf8"))
+			])));
+			const adjustable = entry.transmission === "adjustable_chain_gearshift";
+			const mergeVariant = async (variant, powered) => {
+				if (!adjustable) return baseModels[variant];
+				const overlay = JSON.parse(await readFile(resolve(generatedDirectory, "block",
+					`adjustable_chain_gearshift_${variant}${powered ? "_powered" : ""}.json`), "utf8"));
+				return { ...baseModels[variant], textures: { ...(baseModels[variant].textures ?? {}), ...(overlay.textures ?? {}) } };
+			};
+			const casingOffModels = Object.fromEntries(await Promise.all(CHAIN_DRIVE_MODEL_VARIANTS.map(async variant => [variant, await mergeVariant(variant, false)])));
+			const casingOnModels = Object.fromEntries(await Promise.all(CHAIN_DRIVE_MODEL_VARIANTS.map(async variant => [variant, await mergeVariant(variant, true)])));
+			const baseItem = JSON.parse(await readFile(resolve(modelDirectory, "item.json"), "utf8"));
+			const itemOverlay = adjustable
+				? JSON.parse(await readFile(resolve(generatedDirectory, "item/adjustable_chain_gearshift.json"), "utf8"))
+				: {};
+			const itemModel = { ...baseItem, textures: { ...(baseItem.textures ?? {}), ...(itemOverlay.textures ?? {}) } };
+			const shaftModel = JSON.parse(await readFile(resolve(repositoryRoot, "src/main/resources/assets/create/models/block/shaft.json"), "utf8"));
+			const converted = convertChainDriveVisual({
+				identifier: `geometry.createbedrock.${entry.name}`,
+				casingOffModels,
+				casingOnModels,
+				itemModel,
+				shaftModel
+			});
+			await writeFile(resolve(entityOutputDirectory, `${entry.name}.geo.json`), `${JSON.stringify(converted.visual, null, 2)}\n`);
+			await writeFile(resolve(outputDirectory, `${entry.transmission}_item.geo.json`), `${JSON.stringify(converted.item, null, 2)}\n`);
+			await writeChainDriveAtlas(resourcePackRoot);
+			continue;
+		}
 		if (entry.converter === "gauge_proxy") {
 			const modelDirectory = resolve(repositoryRoot, "src/main/resources/assets/create/models/block/gauge");
 			const [base, dial, head] = await Promise.all([
@@ -1370,7 +2089,7 @@ export async function convertJavaModels(resourcePackRoot) {
 			await writeFile(resolve(textureDirectory, "creative_motor_value_board.png"), encodePngRgba({
 				width: 2,
 				height: 1,
-				rgba: Buffer.from([38, 30, 24, 255, 255, 209, 73, 255])
+					rgba: Buffer.from([51, 51, 51, 255, 237, 237, 237, 255])
 			}));
 			continue;
 		}
@@ -1388,6 +2107,24 @@ export async function convertJavaModels(resourcePackRoot) {
 			continue;
 		}
 		const model = JSON.parse(await readFile(source, "utf8"));
+		if (entry.converter === "kinetic_component_visual_proxy") {
+			// Preserve the shared static geometry: encased shafts, gearshifts and
+			// contraption projections also reference it with their own materials.
+			const geometry = convertJavaModel({
+				identifier: `geometry.createbedrock.${entry.name}`,
+				model,
+				materialName: entry.materialName,
+				textureOverrides: entry.textureOverrides
+			});
+			const visual = convertKineticComponentVisual({
+				identifier: `geometry.createbedrock.${entry.name}_visual`,
+				model
+			});
+			await writeFile(resolve(outputDirectory, `${entry.name}.geo.json`), `${JSON.stringify(geometry, null, 2)}\n`);
+			await writeFile(resolve(outputDirectory, `${entry.name}_visual.geo.json`), `${JSON.stringify(visual, null, 2)}\n`);
+			await writeKineticComponentAtlas(resourcePackRoot);
+			continue;
+		}
 		if (entry.converter === "full_cube_proxy") {
 			const geometry = convertFullCubeParent({
 				identifier: `geometry.createbedrock.${entry.name}`,

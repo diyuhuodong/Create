@@ -4,7 +4,12 @@
     "description": {
       "identifier": "createbedrock:adjustable_chain_gearshift",
       "menu_category": { "category": "items", "group": "itemGroup.name.misc" },
-      "properties": { "createbedrock:signal": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] },
+      "properties": {
+		"createbedrock:signal": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+		"createbedrock:chain_part": ["none", "start", "middle", "end"],
+		"createbedrock:chain_connection_axis": ["z", "x", "y"],
+		"createbedrock:kinetic_visual": [0, 1]
+	  },
       "traits": { "minecraft:placement_direction": { "enabled_states": ["minecraft:facing_direction"] } }
     },
     "components": {
@@ -13,17 +18,19 @@
       "minecraft:redstone_conductivity": { "redstone_conductor": true },
       "minecraft:redstone_consumer": { "min_power": 0, "propagates_power": false },
       "createbedrock:redstone_input": {},
-      "minecraft:geometry": "geometry.createbedrock.shaft",
+	  "createbedrock:chain_drive_placement": {},
+      "minecraft:geometry": "geometry.createbedrock.adjustable_chain_gearshift_item",
       "minecraft:item_visual": {
-        "geometry": { "identifier": "geometry.createbedrock.shaft" },
-        "material_instances": { "*": { "texture": "createbedrock_encased_chain_drive", "render_method": "opaque" } }
+        "geometry": { "identifier": "geometry.createbedrock.adjustable_chain_gearshift_item" },
+        "material_instances": { "*": { "texture": "createbedrock_chain_drive_atlas", "render_method": "alpha_test" } }
       },
       "minecraft:loot": "loot_tables/blocks/adjustable_chain_gearshift.json",
-      "minecraft:material_instances": { "*": { "texture": "createbedrock_encased_chain_drive", "render_method": "opaque" } }
+      "minecraft:material_instances": { "*": { "texture": "createbedrock_chain_drive_atlas", "render_method": "alpha_test" } }
     },
     "permutations": [
-      { "condition": "query.block_state('minecraft:facing_direction') == 2 || query.block_state('minecraft:facing_direction') == 3", "components": { "minecraft:transformation": { "rotation": [90, 0, 0] } } },
-      { "condition": "query.block_state('minecraft:facing_direction') == 4 || query.block_state('minecraft:facing_direction') == 5", "components": { "minecraft:transformation": { "rotation": [0, 0, 90] } } }
+      { "condition": "query.block_state('minecraft:facing_direction') == 0 || query.block_state('minecraft:facing_direction') == 1", "components": { "minecraft:transformation": { "rotation": [90, 0, 0] } } },
+      { "condition": "query.block_state('minecraft:facing_direction') == 4 || query.block_state('minecraft:facing_direction') == 5", "components": { "minecraft:transformation": { "rotation": [0, 90, 0] } } },
+      { "condition": "query.block_state('createbedrock:kinetic_visual') == 1", "components": { "minecraft:geometry": "geometry.createbedrock.kinetic_visual_anchor" } }
     ]
   }
 }

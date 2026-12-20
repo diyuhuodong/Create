@@ -4,6 +4,7 @@ import { registerKernelTaskGroup, registerTickHandler } from "../kernel/index.js
 import { ShardedStateStore } from "../kernel/sharded-state-store.js";
 import { createWorldDynamicPropertyStorage } from "../kernel/world-dynamic-property-storage.js";
 import { getKineticNetworkAt, getKineticSpeedAt, getKineticWorldForTesting, setKineticSpeedControllerTarget } from "../kinetics/kinetic-runtime.js";
+import { isSpeedControllerPanel } from "../kinetics/speed-controller-panel.js";
 import { getBoilerDisplayState, getFluidDisplayState } from "../fluids/fluid-runtime.js";
 import { countDepotNetworkItem, depotRequestStatus, hasDepotAt, requestDepotItem } from "../logistics/depot-runtime.js";
 import { getPackageDisplayState } from "../logistics/package-runtime.js";
@@ -597,6 +598,11 @@ function updateRecord(record, action, { persistState = true } = {}) {
 }
 
 function configureRecord(record, player, expectedRevision, patch) {
+	if (record.definition.id === "rotation_speed_controller") {
+		if (!["creative", "survival"].includes(String(player?.getGameMode?.()).toLowerCase())) return false;
+		const block = world.getDimension(record.dimensionId).getBlock(record.location);
+		if (block?.typeId !== "createbedrock:rotation_speed_controller" || devices.get(record.id) !== record) return false;
+	}
 	const result = configureRedstoneDevice({
 		configuration: record.configuration,
 		editorId: player?.id,
@@ -1116,6 +1122,18 @@ export function registerRedstoneDevices() {
 	});
 	world.afterEvents.playerInteractWithBlock.subscribe(event => {
 		const record = ensureDevice(event.block);
+		if (record?.definition.id === "rotation_speed_controller" && event.itemStack?.typeId === "createbedrock:wrench"
+			&& !event.player.isSneaking && isSpeedControllerPanel(event.block.permutation.getState("minecraft:facing_direction"), event.blockFace, event.faceLocation)) {
+			showRedstoneDeviceConfigurationForm({
+				configuration: record.configuration,
+				currentRevision: () => record.configuration.revision,
+				player: event.player,
+				state: record.state,
+				subjectId: record.id,
+				submit: ({ expectedRevision, patch }) => configureRecord(record, event.player, expectedRevision, patch)
+			});
+			return;
+		}
 		if (record?.definition.id === "lectern_controller" && event.itemStack?.typeId === LINKED_CONTROLLER_ITEM) {
 			installLinkedControllerInLectern(record, event.player, event.itemStack);
 			return;

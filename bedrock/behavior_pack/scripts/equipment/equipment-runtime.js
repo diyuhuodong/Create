@@ -2,7 +2,10 @@ import { EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 
 import { CREATE_EFFECTS, emitCreateEffect, playCreateSound } from "../effects/effects-runtime.js";
-import { getKineticNetworkAt, getKineticSpeedAt, rotateCreativeMotorFacing } from "../kinetics/kinetic-runtime.js";
+import { forgetRemovedKineticBlock, getKineticNetworkAt, getKineticSpeedAt, rotateCreativeMotorFacing, rotateGearboxAxis, rotateSimpleRelayAxis, stripEncasedCogwheel, stripEncasedShaft, wrenchEncasedCogwheel, wrenchGirderEncasedShaft } from "../kinetics/kinetic-runtime.js";
+import { isSpeedControllerPanel } from "../kinetics/speed-controller-panel.js";
+import { removeVisualsAt } from "../kinetics/kinetic-visual-runtime.js";
+import { removeCreativeMotor } from "./creative-motor-removal.js";
 import { registerKernelTaskGroup, registerTickHandler } from "../kernel/index.js";
 import { ShardedStateStore } from "../kernel/sharded-state-store.js";
 import { createWorldDynamicPropertyStorage } from "../kernel/world-dynamic-property-storage.js";
@@ -25,6 +28,7 @@ import { beginPotatoCannonShot, escrowPotatoCannonAmmo, markPotatoCannonProjecti
 import { bindToolboxSlot, createToolboxBindings, readToolboxBindings, reconcileToolboxBindings } from "./toolbox-bindings.js";
 import { createToolboxState, extractToolboxStack, insertToolboxStack, readToolboxState, TOOLBOX_COMPARTMENTS } from "./toolbox-state.js";
 import { invokeWrenchHandler, registerWrenchHandler } from "./wrench-handler-registry.js";
+import { refreshGirderNeighborhood } from "../materials/girder-runtime.js";
 
 const BACKTANK_ITEM_PROPERTY = "createbedrock:backtank_v2";
 const BACKTANK_ITEM_PROPERTY_LEGACY = "createbedrock:backtank_v1";
@@ -66,6 +70,8 @@ let toolboxTransfers = 0;
 const WRENCH_SAFE_REMOVALS = new Set([
 	"createbedrock:andesite_casing", "createbedrock:brass_casing", "createbedrock:cogwheel", "createbedrock:copper_casing",
 	"createbedrock:encased_chain_drive", "createbedrock:gearbox", "createbedrock:large_cogwheel", "createbedrock:metal_bracket",
+	"createbedrock:clutch", "createbedrock:gearshift", "createbedrock:adjustable_chain_gearshift",
+	"createbedrock:sequenced_gearshift", "createbedrock:rotation_speed_controller",
 	"createbedrock:shaft", "createbedrock:vertical_gearbox", "createbedrock:wooden_bracket"
 ]);
 
@@ -463,9 +469,31 @@ function applyHeldUpgrade(player, itemStack) {
 	return true;
 }
 
-function rotateBlock(block) {
+function rotateBlock(block, blockFace, player) {
 	if (block?.typeId === "createbedrock:creative_motor")
-		return rotateCreativeMotorFacing(block);
+		return rotateCreativeMotorFacing(block, blockFace);
+	if (block?.typeId === "createbedrock:rotation_speed_controller")
+		return rotateSimpleRelayAxis(block, "up");
+	if (block?.typeId === "createbedrock:metal_girder_encased_shaft") {
+		const result = wrenchGirderEncasedShaft(block);
+		if (result.handled && String(player?.getGameMode?.()).toLowerCase() !== "creative")
+			giveItem(player, new ItemStack("createbedrock:shaft", 1));
+		return result.handled;
+	}
+	if ([
+		"createbedrock:andesite_encased_cogwheel", "createbedrock:brass_encased_cogwheel",
+		"createbedrock:andesite_encased_large_cogwheel", "createbedrock:brass_encased_large_cogwheel"
+	].includes(block?.typeId))
+		return wrenchEncasedCogwheel(block, blockFace);
+	if ([
+		"createbedrock:shaft", "createbedrock:andesite_encased_shaft", "createbedrock:brass_encased_shaft",
+		"createbedrock:cogwheel", "createbedrock:large_cogwheel",
+		"createbedrock:clutch", "createbedrock:gearshift", "createbedrock:sequenced_gearshift",
+		"createbedrock:encased_chain_drive", "createbedrock:adjustable_chain_gearshift"
+	].includes(block?.typeId))
+		return rotateSimpleRelayAxis(block, blockFace);
+	if (["createbedrock:gearbox", "createbedrock:vertical_gearbox"].includes(block?.typeId))
+		return rotateGearboxAxis(block, blockFace);
 	if (!block?.permutation?.getAllStates || !block.setPermutation)
 		return false;
 	const state = block.permutation.getAllStates();
@@ -521,7 +549,58 @@ function registerEquipmentAdapters() {
 		// The kinetic router intercepts only a Creative Motor's visible RPM value
 		// box. Every other normal wrench click retains standard face-based rotation.
 		supports: ({ block }) => block?.typeId?.startsWith("createbedrock:") && !isBacktankBlock(block) && !isToolboxBlock(block),
-		invoke: ({ block }) => ({ handled: rotateBlock(block), reason: "no_rotatable_state" })
+		invoke: ({ block, blockFace, player }) => ({ handled: rotateBlock(block, blockFace, player), reason: "no_rotatable_state" })
+	});
+	registerWrenchHandler({
+		actions: ["remove"],
+		id: "createbedrock:encased_shaft_remove_casing",
+		supports: ({ block }) => ["createbedrock:andesite_encased_shaft", "createbedrock:brass_encased_shaft"].includes(block?.typeId),
+		invoke: ({ block }) => stripEncasedShaft(block)
+	});
+	registerWrenchHandler({
+		actions: ["remove"],
+		id: "createbedrock:encased_cogwheel_remove_casing",
+		supports: ({ block }) => [
+			"createbedrock:andesite_encased_cogwheel", "createbedrock:brass_encased_cogwheel",
+			"createbedrock:andesite_encased_large_cogwheel", "createbedrock:brass_encased_large_cogwheel"
+		].includes(block?.typeId),
+		invoke: ({ block }) => stripEncasedCogwheel(block)
+	});
+	registerWrenchHandler({
+		actions: ["remove"],
+		id: "createbedrock:motor_removal",
+		supports: ({ block }) => block?.typeId === "createbedrock:creative_motor",
+		invoke: ({ block, player }) => {
+			const dimension = block.dimension, location = { ...block.location };
+			const result = removeCreativeMotor({ block, player,
+				createItem: (typeId, count) => new ItemStack(typeId, count),
+				forgetKinetic: forgetRemovedKineticBlock, removeVisuals: removeVisualsAt });
+			if (result.handled) playCreateSound(dimension, "createbedrock:wrench_remove", location, { volume: 1, pitch: .5 + Math.random()*.5 });
+			return result;
+		}
+	});
+	registerWrenchHandler({
+		actions: ["remove"],
+		id: "createbedrock:girder_encased_shaft_removal",
+		supports: ({ block }) => block?.typeId === "createbedrock:metal_girder_encased_shaft",
+		invoke: ({ block, player }) => {
+			const dimension = block.dimension;
+			const location = { ...block.location };
+			try {
+				block.setType("minecraft:air");
+				forgetRemovedKineticBlock(dimension.id, location);
+				removeVisualsAt(dimension, location);
+				refreshGirderNeighborhood(dimension, location);
+				if (String(player.getGameMode?.()).toLowerCase() !== "creative") {
+					giveItem(player, new ItemStack("createbedrock:metal_girder", 1));
+					giveItem(player, new ItemStack("createbedrock:shaft", 1));
+				}
+				playCreateSound(dimension, "createbedrock:wrench_remove", location, { volume: 1, pitch: .5 + Math.random()*.5 });
+				return { handled: true };
+			} catch {
+				return { handled: false, reason: "domain_rejected" };
+			}
+		}
 	});
 	registerWrenchHandler({
 		actions: ["remove"],
@@ -529,9 +608,15 @@ function registerEquipmentAdapters() {
 		supports: ({ block }) => safeWrenchRemoval(block),
 		invoke: ({ block, player }) => {
 			const typeId = block.typeId;
+			const dimension = block.dimension;
+			const location = { ...block.location };
 			try {
 				block.setType("minecraft:air");
-				giveItem(player, new ItemStack(typeId, 1));
+				forgetRemovedKineticBlock(dimension.id, location);
+				removeVisualsAt(dimension, location);
+				if (String(player.getGameMode?.()).toLowerCase() !== "creative")
+					giveItem(player, new ItemStack(typeId, 1));
+				playCreateSound(dimension, "createbedrock:wrench_remove", location, { volume: 1, pitch: .5 + Math.random()*.5 });
 				return { handled: true };
 			} catch {
 				return { handled: false, reason: "domain_rejected" };
@@ -540,19 +625,22 @@ function registerEquipmentAdapters() {
 	});
 }
 
-function wrenchBlock(player, block) {
-	return invokeWrenchHandler({ block, player, typeId: block?.typeId }, player.isSneaking ? "remove" : "rotate").handled;
+function wrenchBlock(player, block, blockFace, action = player.isSneaking ? "remove" : "rotate") {
+	if (!["creative", "survival"].includes(String(player.getGameMode?.()).toLowerCase())) return false;
+	return invokeWrenchHandler({ block, player, blockFace, typeId: block?.typeId }, action).handled;
 }
 
-function scheduleWrenchBlock(player, dimensionId, location) {
+function scheduleWrenchBlock(player, dimensionId, location, blockFace, action, expectedType) {
 	system.run(() => {
 		try {
 			const block = world.getDimension(dimensionId).getBlock(location);
-			if (!block)
+			if (!block || block.typeId !== expectedType || selectedSlot(player)?.getItem()?.typeId !== "createbedrock:wrench")
 				return;
-			const handled = wrenchBlock(player, block);
+			const mode = String(player.getGameMode?.()).toLowerCase();
+			if (mode === "adventure" || mode === "spectator") return;
+			const handled = wrenchBlock(player, block, blockFace, action);
 			player.onScreenDisplay?.setActionBar?.(handled
-				? `扳手：已调整 ${block.typeId.replace("createbedrock:", "")}`
+				? `扳手：已${action === "remove" ? "回收" : "调整"} ${expectedType === "createbedrock:creative_motor" ? "创造马达" : expectedType.replace("createbedrock:", "")}`
 				: "扳手：该方块当前不能调整");
 		} catch (error) {
 			failedUpdates++;
@@ -570,7 +658,8 @@ function useExtendo(player) {
 	const holder = selectedSlot(player);
 	if (holder?.getItem()?.typeId !== EXTENDO_GRIP)
 		return false;
-	const target = player.getBlockFromViewDirection?.({ maxDistance: extendoRange(player) })?.block;
+	const hit = player.getBlockFromViewDirection?.({ maxDistance: extendoRange(player) });
+	const target = hit?.block;
 	if (!target)
 		return false;
 	const nativeTarget = player.getBlockFromViewDirection?.({ maxDistance: 5 })?.block;
@@ -580,7 +669,7 @@ function useExtendo(player) {
 	const durability = holder.getItem()?.getComponent?.("minecraft:durability");
 	if (!backtank?.state?.air && (!durability || durability.damage + 1 >= durability.maxDurability))
 		return false;
-	if (!wrenchBlock(player, target))
+	if (!wrenchBlock(player, target, hit.face))
 		return false;
 	if (!consumeChestAir(player, 1))
 		damageCannon(holder);
@@ -985,8 +1074,11 @@ export function registerEquipment() {
 		// clients that omit the property from this event payload.
 		if (event.cancel || event.isFirstEvent === false || event.itemStack?.typeId !== "createbedrock:wrench")
 			return;
+		if (!event.player.isSneaking && event.block?.typeId === "createbedrock:rotation_speed_controller"
+			&& isSpeedControllerPanel(event.block.permutation.getState("minecraft:facing_direction"), event.blockFace, event.faceLocation))
+			return; // The redstone device settings handler owns the value panel.
 		event.cancel = true;
-		scheduleWrenchBlock(event.player, event.block.dimension.id, { ...event.block.location });
+		scheduleWrenchBlock(event.player, event.block.dimension.id, { ...event.block.location }, event.blockFace, event.player.isSneaking ? "remove" : "rotate", event.block.typeId);
 	});
 	world.afterEvents.itemStartUseOn.subscribe(event => {
 		try {

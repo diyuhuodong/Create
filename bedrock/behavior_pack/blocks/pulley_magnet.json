@@ -1,7 +1,7 @@
 {
   "format_version": "1.26.0",
   "minecraft:block": {
-    "description": { "identifier": "createbedrock:pulley_magnet", "menu_category": { "category": "construction", "group": "itemGroup.name.misc" } },
+    "description": { "identifier": "createbedrock:pulley_magnet", "menu_category": {"category":"none","is_hidden_in_commands":false} },
     "components": {
       "minecraft:destructible_by_explosion": { "explosion_resistance": 2 },
       "minecraft:destructible_by_mining": { "seconds_to_destroy": 0.5 },

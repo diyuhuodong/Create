@@ -3,7 +3,7 @@
   "minecraft:block": {
     "description": {
       "identifier": "createbedrock:mysterious_cuckoo_clock",
-      "menu_category": { "category": "construction", "group": "itemGroup.name.misc" },
+      "menu_category": { "category": "none", "is_hidden_in_commands": false },
       "properties": {
         "createbedrock:animation": [0, 1, 2, 3],
         "createbedrock:hour_hand": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],

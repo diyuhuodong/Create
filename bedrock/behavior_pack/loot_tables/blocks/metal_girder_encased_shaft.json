@@ -1,3 +1,6 @@
 {
-  "pools": [{ "rolls": 1, "entries": [{ "type": "item", "name": "createbedrock:metal_girder_encased_shaft" }] }]
+  "pools": [
+    { "rolls": 1, "entries": [{ "type": "item", "name": "createbedrock:metal_girder" }] },
+    { "rolls": 1, "entries": [{ "type": "item", "name": "createbedrock:shaft" }] }
+  ]
 }

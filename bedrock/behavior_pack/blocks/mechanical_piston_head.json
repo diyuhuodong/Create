@@ -3,7 +3,7 @@
   "minecraft:block": {
     "description": {
       "identifier": "createbedrock:mechanical_piston_head",
-      "menu_category": { "category": "construction", "group": "itemGroup.name.misc" },
+      "menu_category": {"category":"none","is_hidden_in_commands":false},
       "traits": { "minecraft:placement_direction": { "enabled_states": ["minecraft:facing_direction"] } }
     },
     "components": {

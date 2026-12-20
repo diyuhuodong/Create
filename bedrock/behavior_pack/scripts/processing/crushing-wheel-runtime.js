@@ -6,7 +6,7 @@ import { deserializeVersionedState } from "../kernel/versioned-state.js";
 import { CRUSHING_RECIPES } from "./generated/crushing-recipes.js";
 import { crushingBeltEndpoints, selectCrushingEntityInput } from "./crushing-wheel-belt-interface.js";
 import { CrushingWheelMachine } from "./crushing-wheel-machine.js";
-import { deriveCrushingWheelControllerLocations, resolveCrushingWheelControllerPair } from "./crushing-wheel-controller.js";
+import { crushingOutlet, deriveCrushingWheelControllerLocations, resolveCrushingWheelControllerPair } from "./crushing-wheel-controller.js";
 import { supportedProcessingRecipes } from "./processing-item-support.js";
 import { registerMovingBlockDataAdapter } from "../contraptions/moving-block-data.js";
 import { createShardedMachineState } from "./sharded-machine-state.js";
@@ -23,6 +23,7 @@ const ACTIVE_CRUSHING_RECIPES = supportedProcessingRecipes(CRUSHING_RECIPES);
 const HORIZONTAL_FACING = new Set(["north", "south", "east", "west", 2, 3, 4, 5]);
 const wheels = new Map();
 const controllers = new Map();
+const bypassItems = new Map();
 const shardedState = createShardedMachineState({
 	keyPrefix: "createbedrock:crushing_wheel_state_v2",
 	legacyKey: LEGACY_PERSISTENCE_KEY,
@@ -122,6 +123,24 @@ function ensureWheel(block) {
 	return wheel;
 }
 
+function alignPlacedWheel(block, player, kineticWorld) {
+	if (player?.isSneaking) return;
+	const preferred = new Set();
+	for (const axis of ["x", "y", "z"]) for (const step of [-1, 1]) {
+		try {
+			const location = { ...block.location, [axis]: block.location[axis] + step };
+			const adjacent = block.dimension.getBlock(location);
+			const node = kineticWorld.getNodesByType(adjacent.typeId).find(node => node.dimensionId === block.dimension.id
+				&& ["x", "y", "z"].every(a => node.location[a] === location[a]));
+			if (node?.axis === axis) preferred.add(axis);
+		} catch { /* An unavailable neighbor cannot supply a preferred shaft axis. */ }
+	}
+	if (preferred.size !== 1) return;
+	const axis = [...preferred][0];
+	block.setPermutation(block.permutation.withState("minecraft:facing_direction", {x:5, y:1, z:3}[axis]));
+	kineticWorld.trackPlacedBlock(block);
+}
+
 function ensureControllerAt(dimensionId, location) {
 	const key = keyFor(dimensionId, location);
 	let controller = controllers.get(key);
@@ -152,13 +171,23 @@ function reconcileControllers() {
 	const desired = new Map();
 	const wheelsByDimension = new Map();
 	for (const wheel of wheels.values()) {
+		let block;
+		try { block = world.getDimension(wheel.dimensionId).getBlock(wheel.location); } catch { continue; }
+		if (block?.typeId !== CRUSHING_WHEEL_BLOCK) continue;
+		const facing = block.permutation.getState("minecraft:facing_direction");
+		wheel.axis = [4, 5, "east", "west"].includes(facing) ? "x" : [2, 3, "north", "south"].includes(facing) ? "z" : "y";
 		const entries = wheelsByDimension.get(wheel.dimensionId) ?? [];
 		entries.push(wheel);
 		wheelsByDimension.set(wheel.dimensionId, entries);
 	}
 	for (const [dimensionId, entries] of wheelsByDimension) {
-		for (const location of deriveCrushingWheelControllerLocations(entries))
-			desired.set(keyFor(dimensionId, location), { dimensionId, location });
+		for (const location of deriveCrushingWheelControllerLocations(entries)) {
+			try {
+				const block = world.getDimension(dimensionId).getBlock(location);
+				if (block?.isAir || block?.typeId === CRUSHING_WHEEL_CONTROLLER_BLOCK)
+					desired.set(keyFor(dimensionId, location), { dimensionId, location });
+			} catch { /* Keep persisted contents until the chunk is available. */ }
+		}
 	}
 	for (const entry of desired.values())
 		ensureControllerAt(entry.dimensionId, entry.location);
@@ -322,15 +351,6 @@ function tryExtractToPlayer(player, wheel) {
 	return true;
 }
 
-function processWheel(key, getKineticWorld) {
-	const wheel = wheels.get(key);
-	if (!wheel || controllerForWheel(wheel))
-		return;
-	const update = wheel.machine.tick(getKineticWorld().speedAt(wheel.dimensionId, wheel.location));
-	if (update)
-		persist();
-}
-
 function controllerBelts(controller) {
 	let dimension;
 	try {
@@ -373,7 +393,7 @@ function entityItem(entity) {
 }
 
 function intakeControllerEntity(controller, pair, endpoints) {
-	if (!pair.active)
+	if (!pair.active || controller.machine.hasContents())
 		return false;
 	let entities;
 	try {
@@ -390,15 +410,26 @@ function intakeControllerEntity(controller, pair, endpoints) {
 		id: entity.id,
 		item: entityItem(entity),
 		location: entity.location
-	}));
+	})).filter(candidate => bypassItems.get(candidate.id)?.controller !== keyFor(controller.dimensionId, controller.location)
+		&& candidate.entity.getDynamicProperty("createbedrock:crushing_bypass") !== keyFor(controller.dimensionId, controller.location));
 	const selected = selectCrushingEntityInput({
 		controller: controller.location,
 		endpoints,
 		entities: candidates,
-		pairActive: pair.active
+		pairActive: pair.active,
+		direction: pair.direction
 	});
 	if (!selected)
 		return false;
+	const along = ["x", "y", "z"].reduce((sum, axis) => sum + (selected.location[axis] - controller.location[axis] - .5) * pair.direction[axis], 0);
+	if (along < -.25) {
+		try {
+			selected.entity.clearVelocity();
+			selected.entity.applyImpulse(Object.fromEntries(["x", "y", "z"].map(axis => [axis,
+				pair.direction[axis] * Math.min(.5, pair.speed / 50) + (pair.direction[axis] === 0 ? (controller.location[axis] + .5 - selected.location[axis]) * .25 : 0)])));
+		} catch { /* Retry while this item is still in the intake. */ }
+		return false;
+	}
 	const preview = controller.machine.previewInput(selected.item);
 	if (!preview.accepted || preview.accepted.count !== selected.item.count)
 		return false;
@@ -437,14 +468,65 @@ function processController(key, getKineticWorld) {
 	if (!controller)
 		return;
 	const pair = getCrushingWheelControllerState(controller.dimensionId, controller.location, getKineticWorld());
+	if (!pair.active) return;
+	try {
+		const gap = world.getDimension(controller.dimensionId).getBlock(controller.location);
+		if (!gap || (!gap.isAir && gap.typeId !== CRUSHING_WHEEL_CONTROLLER_BLOCK)) return;
+	} catch { return; }
 	const endpoints = controllerBelts(controller);
 	const acceptedEntity = intakeControllerEntity(controller, pair, endpoints);
+	crushLivingEntity(controller, pair);
 	const update = controller.machine.tick(pair.speed);
-	// Output remains in the machine-owned managed port. DepotNetwork advances it
-	// over a configured physical belt with its ordinary persisted transport
-	// record, rather than turning it into an untracked item entity.
-	if (acceptedEntity || update)
+	if (controller.machine.hasContents() && system.currentTick % 5 === 0) {
+		try {
+			const dimension = world.getDimension(controller.dimensionId);
+			// Java crushing_1/2/3 are vanilla netherrack-hit, gravel-place and
+			// netherite-break events. Use their actual Bedrock event identifiers.
+			dimension.playSound("hit.netherrack", controller.location, { volume: .35, pitch: .85 });
+			if (system.currentTick % 10 === 0) dimension.playSound("dig.gravel", controller.location, { volume: .2, pitch: .85 });
+			if (system.currentTick % 20 === 0) dimension.playSound("dig.netherite", controller.location, { volume: .15, pitch: .85 });
+		} catch { /* Audio availability does not affect item processing. */ }
+	}
+	const ejected = ejectControllerOutput(controller, pair, endpoints);
+	if (acceptedEntity || update || ejected)
 		persist();
+}
+
+function ejectControllerOutput(controller, pair, endpoints) {
+	// Existing routed output belongs to DepotNetwork. Free-standing crushers
+	// eject at the Java outlet, instead of keeping output in an invisible menu.
+	if (endpoints.outputs.length) return false;
+	const stack = controller.machine.peekOutput();
+	if (!stack) return false;
+	const outlet = crushingOutlet(controller.location, pair.direction);
+	let entity;
+	try {
+		entity = world.getDimension(controller.dimensionId).spawnItem(new ItemStack(stack.typeId, stack.count), outlet.location);
+	} catch { return false; }
+	const extracted = controller.machine.extractOutput({ maxCount: stack.count });
+	if (!extracted) { entity.remove(); return false; }
+	bypassItems.set(entity.id, { controller: keyFor(controller.dimensionId, controller.location), until: system.currentTick + 40 });
+	try { entity.setDynamicProperty("createbedrock:crushing_bypass", keyFor(controller.dimensionId, controller.location)); } catch { /* In-memory bypass still covers immediate ejection. */ }
+	try { entity.clearVelocity(); entity.applyImpulse(outlet.velocity); } catch { /* The spawned item still belongs to the world. */ }
+	return true;
+}
+
+function crushLivingEntity(controller, pair) {
+	if (controller.machine.hasContents()) return;
+	try {
+		const center = Object.fromEntries(["x", "y", "z"].map(axis => [axis, controller.location[axis] + .5]));
+		const entities = world.getDimension(controller.dimensionId).getEntities({ location: center, maxDistance: 1.2 });
+		const target = entities.find(entity => entity.getComponent("minecraft:health")
+			&& !entity.typeId.startsWith("createbedrock:")
+			&& !["creative", "spectator"].includes(entity.getGameMode?.())
+			&& ["x", "y", "z"].every(axis => Math.abs(entity.location[axis] - center[axis]) <= .7));
+		if (!target) return;
+		const movement = Math.min(.5, pair.speed / 50);
+		target.clearVelocity();
+		target.applyImpulse({ x: pair.direction.x ? movement * pair.direction.x : target.isSneaking ? 0 : (center.x - target.location.x) / 2,
+			y: movement * pair.direction.y, z: pair.direction.z ? movement * pair.direction.z : target.isSneaking ? 0 : (center.z - target.location.z) / 2 });
+		target.applyDamage(4); // Java CKinetics.crushingDamage default, engine handles hurt immunity.
+	} catch { /* The entity may leave or unload during processing. */ }
 }
 
 export function registerCrushingWheels(getKineticWorld) {
@@ -471,6 +553,7 @@ export function registerCrushingWheels(getKineticWorld) {
 	});
 	world.afterEvents.playerPlaceBlock.subscribe(event => {
 		if (event.block.typeId === CRUSHING_WHEEL_BLOCK) {
+			alignPlacedWheel(event.block, event.player, getKineticWorld());
 			ensureWheel(event.block);
 			reconcileControllers();
 			persist();
@@ -512,16 +595,17 @@ export function registerCrushingWheels(getKineticWorld) {
 		if (event.block.typeId !== CRUSHING_WHEEL_BLOCK)
 			return;
 		const wheel = ensureWheel(event.block);
+		// Java wheels accept dropped/belt items in the gap, not right-click input.
+		// Empty-hand recovery remains available for inventories from older packs.
 		const processor = controllerForWheel(wheel) ?? wheel;
-		const changed = event.itemStack
-			? tryInsertFromPlayer(event.player, processor)
-			: tryExtractToPlayer(event.player, processor);
+		const changed = !event.itemStack && tryExtractToPlayer(event.player, processor);
 		if (changed)
 			persist();
 	});
 	registerTickHandler(() => {
-		for (const key of wheels.keys())
-			enqueueUniqueKernelTask(`crushing_wheel:${key}`, () => processWheel(key, getKineticWorld), CRUSHING_WHEEL_TASK_GROUP);
+		if (system.currentTick % 20 === 0) reconcileControllers();
+		for (const [id, bypass] of bypassItems)
+			if (system.currentTick >= bypass.until) bypassItems.delete(id);
 		for (const key of controllers.keys())
 			enqueueUniqueKernelTask(`crushing_wheel_controller:${key}`, () => processController(key, getKineticWorld), CRUSHING_WHEEL_TASK_GROUP);
 		persistence.tick();

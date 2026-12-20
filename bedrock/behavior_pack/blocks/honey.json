@@ -3,7 +3,7 @@
   "minecraft:block": {
     "description": {
       "identifier": "createbedrock:honey",
-      "menu_category": { "category": "nature", "group": "itemGroup.name.misc" }
+      "menu_category": {"category":"none","is_hidden_in_commands":false}
     },
     "components": {
       "minecraft:destructible_by_explosion": false,

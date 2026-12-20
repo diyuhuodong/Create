@@ -3,7 +3,7 @@
   "minecraft:block": {
     "description": {
       "identifier": "createbedrock:elevator_contact",
-      "menu_category": { "category": "items", "group": "itemGroup.name.misc" },
+      "menu_category": {"category":"none","is_hidden_in_commands":false},
       "properties": {
         "createbedrock:calling": [0, 1],
         "createbedrock:powering": [0, 1]

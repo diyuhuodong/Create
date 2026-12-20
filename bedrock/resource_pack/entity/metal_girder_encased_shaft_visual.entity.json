@@ -1,0 +1,29 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "createbedrock:metal_girder_encased_shaft_visual",
+      "geometry": { "default": "geometry.createbedrock.metal_girder_encased_shaft_visual" },
+      "materials": { "default": "entity_alphatest" },
+      "textures": { "default": "textures/createbedrock/kinetics/kinetic_component_atlas" },
+      "render_controllers": ["controller.render.createbedrock.contraption"],
+      "animations": {
+        "girder_encased_shaft_visual": "animation.createbedrock.girder_encased_shaft_visual",
+        "girder_encased_shaft_visual_controller": "controller.animation.createbedrock.girder_encased_shaft_visual"
+      },
+      "scripts": {
+        "initialize": ["variable.rotation_angle = 0;"],
+        "pre_animation": [
+          "variable.axis = query.property('createbedrock:axis');",
+          "variable.rpm = query.property('createbedrock:rpm');",
+          "variable.server_phase = query.property('createbedrock:phase');",
+          "variable.top_brace = query.property('createbedrock:top_brace');",
+          "variable.bottom_brace = query.property('createbedrock:bottom_brace');",
+          "variable.rotation_angle = variable.rpm == 0 ? variable.server_phase : (math.mod(query.time_stamp, 1200 / math.abs(variable.rpm)) + query.frame_alpha) * variable.rpm * 0.3 + variable.server_phase;",
+          "variable.root_y = variable.axis == 0 ? 90 : 0;"
+        ],
+        "animate": ["girder_encased_shaft_visual_controller"]
+      }
+    }
+  }
+}

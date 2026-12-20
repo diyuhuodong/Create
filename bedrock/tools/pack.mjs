@@ -4,6 +4,8 @@ import { mkdir, readFile, readdir, rename, rm, stat } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { runParityArtifactAudit } from "./audit-parity-artifacts.mjs";
+import { verifyPackArchive } from "./parity-archive-audit.mjs";
 
 const toolDirectory = dirname(fileURLToPath(import.meta.url));
 const defaultBedrockRoot = resolve(toolDirectory, "..");
@@ -63,12 +65,20 @@ export async function createPackArchive({ bedrockRoot = defaultBedrockRoot } = {
 	const distributionRoot = resolve(bedrockRoot, "dist");
 	await stat(resolve(buildRoot, "behavior_pack"));
 	await stat(resolve(buildRoot, "resource_pack"));
+	// Re-audit current sources before packaging: a prior successful build does
+	// not authorize packaging stale scripts or silently changed definitions.
+	const parityAudit = await runParityArtifactAudit(bedrockRoot);
 	const manifest = JSON.parse(await readFile(resolve(buildRoot, "behavior_pack", "manifest.json"), "utf8"));
 	const version = packVersion(manifest);
 	await mkdir(distributionRoot, { recursive: true });
 	const temporary = resolve(distributionRoot, `createbedrock-${version}.tmp.mcaddon`);
 	await rm(temporary, { force: true });
 	await createArchiveFile(buildRoot, temporary);
+	const archiveAudit = await verifyPackArchive({ archive: temporary, inventories: parityAudit.inventories });
+	if (archiveAudit.problems.length) {
+		await rm(temporary, { force: true });
+		throw new Error(`Pack archive differs from audited build: ${JSON.stringify(archiveAudit.problems)}`);
+	}
 	const sha256 = await sha256File(temporary);
 	const archive = resolve(distributionRoot, `createbedrock-${version}-${sha256.slice(0, 12)}.mcaddon`);
 	await rm(archive, { force: true });

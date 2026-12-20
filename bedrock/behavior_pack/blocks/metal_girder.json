@@ -4,7 +4,11 @@
     "description": {
       "identifier": "createbedrock:metal_girder",
       "menu_category": { "category": "construction", "group": "itemGroup.name.misc" },
-      "properties": { "createbedrock:girder_shape": ["pole", "x", "z", "cross"] }
+      "properties": {
+        "createbedrock:girder_shape": ["pole", "x", "z", "cross"],
+        "createbedrock:top_brace": [0, 1],
+        "createbedrock:bottom_brace": [0, 1]
+      }
     },
     "components": {
       "minecraft:destructible_by_explosion": { "explosion_resistance": 6 },
@@ -32,7 +36,13 @@
     "permutations": [
       { "condition": "query.block_state('createbedrock:girder_shape') == 'x'", "components": { "minecraft:geometry": "geometry.createbedrock.metal_girder_x" } },
       { "condition": "query.block_state('createbedrock:girder_shape') == 'z'", "components": { "minecraft:geometry": "geometry.createbedrock.metal_girder_z" } },
-      { "condition": "query.block_state('createbedrock:girder_shape') == 'cross'", "components": { "minecraft:geometry": "geometry.createbedrock.metal_girder_cross" } }
+      { "condition": "query.block_state('createbedrock:girder_shape') == 'cross'", "components": { "minecraft:geometry": "geometry.createbedrock.metal_girder_cross" } },
+      { "condition": "query.block_state('createbedrock:girder_shape') == 'x' && query.block_state('createbedrock:top_brace') == 1 && query.block_state('createbedrock:bottom_brace') == 0", "components": { "minecraft:geometry": "geometry.createbedrock.metal_girder_x_top" } },
+      { "condition": "query.block_state('createbedrock:girder_shape') == 'x' && query.block_state('createbedrock:top_brace') == 0 && query.block_state('createbedrock:bottom_brace') == 1", "components": { "minecraft:geometry": "geometry.createbedrock.metal_girder_x_bottom" } },
+      { "condition": "query.block_state('createbedrock:girder_shape') == 'x' && query.block_state('createbedrock:top_brace') == 1 && query.block_state('createbedrock:bottom_brace') == 1", "components": { "minecraft:geometry": "geometry.createbedrock.metal_girder_x_top_bottom" } },
+      { "condition": "query.block_state('createbedrock:girder_shape') == 'z' && query.block_state('createbedrock:top_brace') == 1 && query.block_state('createbedrock:bottom_brace') == 0", "components": { "minecraft:geometry": "geometry.createbedrock.metal_girder_z_top" } },
+      { "condition": "query.block_state('createbedrock:girder_shape') == 'z' && query.block_state('createbedrock:top_brace') == 0 && query.block_state('createbedrock:bottom_brace') == 1", "components": { "minecraft:geometry": "geometry.createbedrock.metal_girder_z_bottom" } },
+      { "condition": "query.block_state('createbedrock:girder_shape') == 'z' && query.block_state('createbedrock:top_brace') == 1 && query.block_state('createbedrock:bottom_brace') == 1", "components": { "minecraft:geometry": "geometry.createbedrock.metal_girder_z_top_bottom" } }
     ]
   }
 }

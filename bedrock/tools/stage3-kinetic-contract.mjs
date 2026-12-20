@@ -29,17 +29,12 @@ export const S3_9_DELIVERED_KINETIC_BLOCKS = [
 
 export const S3_9_DIRECT_RECIPE_BLOCKS = [
     "adjustable_chain_gearshift",
-    "andesite_encased_cogwheel",
-    "andesite_encased_large_cogwheel",
     "andesite_encased_shaft",
-    "brass_encased_cogwheel",
-    "brass_encased_large_cogwheel",
     "brass_encased_shaft",
     "chain_conveyor",
     "flywheel",
     "gearshift",
     "large_water_wheel",
-    "metal_girder_encased_shaft",
     "sequenced_gearshift",
     "steam_engine",
     "windmill_bearing"
@@ -75,7 +70,7 @@ const S3_9_RUNTIME_PATHS = new Map([
 const S3_9_RUNTIME_BOUNDARIES = [
     {
         path: "behavior_pack/scripts/kinetics/kinetic-runtime.js",
-        markers: ["registerKinetics", "restoreKineticRecords", "placeLargeWaterWheelStructure", "cycleSequencedGearshiftProgram"]
+        markers: ["registerKinetics", "restoreKineticRecords", "placeLargeWaterWheelStructure", "showSequencedGearshiftProgram"]
     },
     {
         path: "behavior_pack/scripts/kinetics/kinetic-world.js",

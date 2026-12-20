@@ -71302,7 +71302,7 @@
 		{
 			"convergence": {
 				"evidence": [
-					"data/p7-1-acquisition-ledger.json"
+					"behavior_pack/loot_tables/blocks/clutch.json"
 				],
 				"package": "P8.4"
 			},
@@ -71310,10 +71310,10 @@
 			"family": "P7.1/acquisition",
 			"owner": "R3/acquisition",
 			"registrationSourceKeys": [],
-			"rationale": "No one-to-one Bedrock loot JSON is required; acquisition is represented by the generated survival-acquisition ledger.",
+			"rationale": "The Java loot-table path has a concrete Bedrock loot projection.",
 			"source": "src/generated/resources/data/create/loot_table/blocks/clutch.json",
 			"sourceKey": "domain:loot_tables:src/generated/resources/data/create/loot_table/blocks/clutch.json",
-			"status": "not_applicable",
+			"status": "equivalent",
 			"strategy": "data_compilation",
 			"type": "minecraft:block"
 		},

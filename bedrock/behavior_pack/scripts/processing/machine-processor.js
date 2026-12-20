@@ -11,17 +11,24 @@ function cloneStack(stack) {
 export class MachineProcessor {
 	#recipes;
 	#active;
+	#processWholeStack;
+	#discardUnprocessable;
 
-	constructor(recipes) {
+	constructor(recipes, { processWholeStack = false, discardUnprocessable = false } = {}) {
 		if (!Array.isArray(recipes))
 			throw new TypeError("Machine recipes must be an array");
 
 		this.#recipes = new Map(recipes.map(recipe => [recipe.id, recipe]));
 		this.#active = undefined;
+		this.#processWholeStack = processWholeStack;
+		this.#discardUnprocessable = discardUnprocessable;
+		if (discardUnprocessable) this.#recipes.set("createbedrock:crushing/unprocessable", {
+			id: "createbedrock:crushing/unprocessable", input: { typeId: "", count: 1 }, processingTicks: 100, outputs: []
+		});
 	}
 
 	acceptsInput(input) {
-		return [...this.#recipes.values()].some(candidate => candidate.input.typeId === input?.typeId);
+		return this.#discardUnprocessable || [...this.#recipes.values()].some(candidate => candidate.input.typeId === input?.typeId);
 	}
 
 	start(input, { random = Math.random } = {}) {
@@ -31,17 +38,24 @@ export class MachineProcessor {
 			throw new TypeError("Machine recipe random sources must be functions");
 
 		const recipe = [...this.#recipes.values()].find(candidate =>
-			candidate.input.typeId === input?.typeId && candidate.input.count <= (input.count ?? 0));
+			candidate.input.typeId === input?.typeId && candidate.input.count <= (input.count ?? 0))
+			?? (this.#discardUnprocessable ? this.#recipes.get("createbedrock:crushing/unprocessable") : undefined);
 		if (!recipe)
 			return false;
 
+		const batches = this.#processWholeStack ? Math.floor(input.count / recipe.input.count) : 1;
+		const consumed = { typeId: input.typeId, count: recipe.input.count * batches };
+		const outputs = [];
+		for (let batch = 0; batch < batches; batch++)
+			outputs.push(...cloneOutputs(recipe.outputs.filter(output => random() < output.chance)));
 		this.#active = {
-			input: cloneStack(recipe.input),
-			outputs: cloneOutputs(recipe.outputs.filter(output => random() <= output.chance)),
+			input: cloneStack(consumed),
+			outputs,
 			progress: 0,
+			...(this.#processWholeStack ? { appliedRecipe: false } : {}),
 			recipeId: recipe.id
 		};
-		return { consumed: { ...recipe.input }, recipeId: recipe.id };
+		return { consumed, recipeId: recipe.id };
 	}
 
 	tick({ powered, workUnits = 1 } = {}) {
@@ -52,6 +66,10 @@ export class MachineProcessor {
 
 		const recipe = this.#recipes.get(this.#active.recipeId);
 		this.#active.progress += workUnits;
+		if (this.#processWholeStack && !this.#active.appliedRecipe && recipe.processingTicks - this.#active.progress < 20) {
+			this.#active.appliedRecipe = true;
+			return { completed: false, progress: this.#active.progress, recipeId: recipe.id };
+		}
 		if (this.#active.progress < recipe.processingTicks)
 			return { completed: false, progress: this.#active.progress, recipeId: recipe.id };
 
@@ -86,6 +104,7 @@ export class MachineProcessor {
 				? cloneOutputs(recipe.outputs.filter(output => output.chance >= 1))
 				: cloneOutputs(active.outputs),
 			progress: active.progress,
+			...(this.#processWholeStack ? { appliedRecipe: active.appliedRecipe === true } : {}),
 			recipeId: active.recipeId
 		};
 	}

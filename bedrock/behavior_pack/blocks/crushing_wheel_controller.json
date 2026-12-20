@@ -3,6 +3,7 @@
   "minecraft:block": {
     "description": {
       "identifier": "createbedrock:crushing_wheel_controller",
+      "menu_category": {"category":"none","is_hidden_in_commands":false},
       "properties": {
         "createbedrock:powered": [
           0,

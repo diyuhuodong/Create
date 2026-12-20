@@ -5,7 +5,7 @@
       "loop": true,
       "bones": {
         "gear": {
-          "rotation": [0, "query.life_time * 180.0", 0]
+          "rotation": [0, "query.life_time * 10.0", 0]
         }
       }
     }

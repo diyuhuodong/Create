@@ -1,0 +1,41 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "createbedrock:rotation_speed_controller_visual",
+      "geometry": {
+        "default": "geometry.createbedrock.rotation_speed_controller_visual"
+      },
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/createbedrock/kinetics/controlled_transmission_atlas"
+      },
+      "render_controllers": [
+        "controller.render.createbedrock.contraption"
+      ],
+      "animations": {
+        "speed_controller_visual": "animation.createbedrock.speed_controller_visual",
+        "speed_controller_visual_controller": "controller.animation.createbedrock.speed_controller_visual"
+      },
+      "scripts": {
+        "initialize": [
+          "variable.rotation_angle = 0;"
+        ],
+        "pre_animation": [
+          "variable.axis = query.property('createbedrock:axis');",
+          "variable.rpm = query.property('createbedrock:rpm');",
+          "variable.server_phase = query.property('createbedrock:phase');",
+          "variable.rotation_angle = variable.rpm == 0 ? variable.server_phase : (math.mod(query.time_stamp, 1200 / math.abs(variable.rpm)) + query.frame_alpha) * variable.rpm * 0.3 + variable.server_phase;",
+          "variable.root_y = variable.axis == 0 ? -90 : 0;",
+          "variable.bracket_y = variable.axis == 0 ? 180 : 90;",
+          "variable.bracket = query.property('createbedrock:bracket');"
+        ],
+        "animate": [
+          "speed_controller_visual_controller"
+        ]
+      }
+    }
+  }
+}

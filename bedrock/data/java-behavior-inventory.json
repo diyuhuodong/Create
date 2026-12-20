@@ -3765,7 +3765,7 @@
 		},
 		{
 			"area": "dynamic_mechanics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/contraptions/wrench/RadialWrenchHandler.java against behavior_pack/scripts/contraptions/contraption-runtime.js and tests/stage4-dynamic-foundation-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/contraptions/wrench/RadialWrenchHandler.java against behavior_pack/scripts/contraptions/contraption-runtime.js and tests/motor-wrench-source-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/contraptions/contraption-runtime.js"
@@ -3774,7 +3774,7 @@
 					"P8.6/C3/dynamic_mechanics/com.simibubi.create.content.contraptions.wrench.RadialWrenchHandler"
 				],
 				"staticTests": [
-					"tests/stage4-dynamic-foundation-contract.test.mjs"
+					"tests/motor-wrench-source-parity.test.mjs"
 				]
 			},
 			"owner": "C3/dynamic_mechanics",
@@ -3785,7 +3785,7 @@
 		},
 		{
 			"area": "dynamic_mechanics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/contraptions/wrench/RadialWrenchMenu.java against behavior_pack/scripts/contraptions/contraption-runtime.js and tests/stage4-dynamic-foundation-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/contraptions/wrench/RadialWrenchMenu.java against behavior_pack/scripts/contraptions/contraption-runtime.js and tests/creative-menu-policy.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/contraptions/contraption-runtime.js"
@@ -3794,7 +3794,7 @@
 					"P8.6/C3/dynamic_mechanics/com.simibubi.create.content.contraptions.wrench.RadialWrenchMenu"
 				],
 				"staticTests": [
-					"tests/stage4-dynamic-foundation-contract.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"owner": "C3/dynamic_mechanics",
@@ -3805,7 +3805,7 @@
 		},
 		{
 			"area": "dynamic_mechanics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/contraptions/wrench/RadialWrenchMenuSubmitPacket.java against behavior_pack/scripts/contraptions/contraption-runtime.js and tests/stage4-dynamic-foundation-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/contraptions/wrench/RadialWrenchMenuSubmitPacket.java against behavior_pack/scripts/contraptions/contraption-runtime.js and tests/creative-menu-policy.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/contraptions/contraption-runtime.js"
@@ -3814,7 +3814,7 @@
 					"P8.6/C3/dynamic_mechanics/com.simibubi.create.content.contraptions.wrench.RadialWrenchMenuSubmitPacket"
 				],
 				"staticTests": [
-					"tests/stage4-dynamic-foundation-contract.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"owner": "C3/dynamic_mechanics",
@@ -4225,7 +4225,7 @@
 		},
 		{
 			"area": "content_decoration",
-			"contract": "Audit src/main/java/com/simibubi/create/content/decoration/encasing/EncasedBlock.java against behavior_pack/scripts/materials/copycat-runtime.js and tests/stage3-content-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/decoration/encasing/EncasedBlock.java against behavior_pack/scripts/materials/copycat-runtime.js and tests/encased-cogwheel-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/materials/copycat-runtime.js"
@@ -4234,7 +4234,7 @@
 					"P8.6/C3/content_decoration/com.simibubi.create.content.decoration.encasing.EncasedBlock"
 				],
 				"staticTests": [
-					"tests/stage3-content-contract.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"owner": "C3/content_decoration",
@@ -4245,7 +4245,7 @@
 		},
 		{
 			"area": "content_decoration",
-			"contract": "Audit src/main/java/com/simibubi/create/content/decoration/encasing/EncasedCTBehaviour.java against behavior_pack/scripts/materials/copycat-runtime.js and tests/stage3-content-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/decoration/encasing/EncasedCTBehaviour.java against behavior_pack/scripts/materials/copycat-runtime.js and tests/encased-cogwheel-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/materials/copycat-runtime.js"
@@ -4254,7 +4254,7 @@
 					"P8.6/C3/content_decoration/com.simibubi.create.content.decoration.encasing.EncasedCTBehaviour"
 				],
 				"staticTests": [
-					"tests/stage3-content-contract.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"owner": "C3/content_decoration",
@@ -4305,7 +4305,7 @@
 		},
 		{
 			"area": "content_decoration",
-			"contract": "Audit src/main/java/com/simibubi/create/content/decoration/girder/GirderBlock.java against behavior_pack/scripts/materials/girder-runtime.js and tests/girder.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/decoration/girder/GirderBlock.java against behavior_pack/scripts/materials/girder-runtime.js and tests/girder-encased-shaft-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/materials/girder-runtime.js"
@@ -4314,7 +4314,7 @@
 					"P8.6/C3/content_decoration/com.simibubi.create.content.decoration.girder.GirderBlock"
 				],
 				"staticTests": [
-					"tests/girder.test.mjs"
+					"tests/girder-encased-shaft-parity.test.mjs"
 				]
 			},
 			"owner": "C3/content_decoration",
@@ -4345,7 +4345,7 @@
 		},
 		{
 			"area": "content_decoration",
-			"contract": "Audit src/main/java/com/simibubi/create/content/decoration/girder/GirderCTBehaviour.java against behavior_pack/scripts/materials/girder-runtime.js and tests/girder.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/decoration/girder/GirderCTBehaviour.java against behavior_pack/scripts/materials/girder-runtime.js and tests/girder-encased-shaft-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/materials/girder-runtime.js"
@@ -4354,7 +4354,7 @@
 					"P8.6/C3/content_decoration/com.simibubi.create.content.decoration.girder.GirderCTBehaviour"
 				],
 				"staticTests": [
-					"tests/girder.test.mjs"
+					"tests/girder-encased-shaft-parity.test.mjs"
 				]
 			},
 			"owner": "C3/content_decoration",
@@ -4365,7 +4365,7 @@
 		},
 		{
 			"area": "content_decoration",
-			"contract": "Audit src/main/java/com/simibubi/create/content/decoration/girder/GirderEncasedShaftBlock.java against behavior_pack/scripts/materials/girder-runtime.js and tests/girder.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/decoration/girder/GirderEncasedShaftBlock.java against behavior_pack/scripts/materials/girder-runtime.js and tests/girder-encased-shaft-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/materials/girder-runtime.js"
@@ -4374,7 +4374,7 @@
 					"P8.6/C3/content_decoration/com.simibubi.create.content.decoration.girder.GirderEncasedShaftBlock"
 				],
 				"staticTests": [
-					"tests/girder.test.mjs"
+					"tests/girder-encased-shaft-parity.test.mjs"
 				]
 			},
 			"owner": "C3/content_decoration",
@@ -4385,7 +4385,7 @@
 		},
 		{
 			"area": "content_decoration",
-			"contract": "Audit src/main/java/com/simibubi/create/content/decoration/girder/GirderPlacementHelper.java against behavior_pack/scripts/materials/girder-runtime.js and tests/girder.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/decoration/girder/GirderPlacementHelper.java against behavior_pack/scripts/materials/girder-runtime.js and tests/creative-motor-placement.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/materials/girder-runtime.js"
@@ -4394,7 +4394,7 @@
 					"P8.6/C3/content_decoration/com.simibubi.create.content.decoration.girder.GirderPlacementHelper"
 				],
 				"staticTests": [
-					"tests/girder.test.mjs"
+					"tests/creative-motor-placement.test.mjs"
 				]
 			},
 			"owner": "C3/content_decoration",
@@ -4405,7 +4405,7 @@
 		},
 		{
 			"area": "content_decoration",
-			"contract": "Audit src/main/java/com/simibubi/create/content/decoration/girder/GirderWrenchBehavior.java against behavior_pack/scripts/materials/girder-runtime.js and tests/girder.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/decoration/girder/GirderWrenchBehavior.java against behavior_pack/scripts/materials/girder-runtime.js and tests/girder-encased-shaft-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/materials/girder-runtime.js"
@@ -4414,7 +4414,7 @@
 					"P8.6/C3/content_decoration/com.simibubi.create.content.decoration.girder.GirderWrenchBehavior"
 				],
 				"staticTests": [
-					"tests/girder.test.mjs"
+					"tests/girder-encased-shaft-parity.test.mjs"
 				]
 			},
 			"owner": "C3/content_decoration",
@@ -5885,7 +5885,7 @@
 		},
 		{
 			"area": "equipment",
-			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/blueprint/BlueprintMenu.java against behavior_pack/scripts/equipment/equipment-runtime.js and tests/stage6-static-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/blueprint/BlueprintMenu.java against behavior_pack/scripts/equipment/equipment-runtime.js and tests/creative-menu-policy.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/equipment/equipment-runtime.js"
@@ -5894,7 +5894,7 @@
 					"P8.6/C3/equipment/com.simibubi.create.content.equipment.blueprint.BlueprintMenu"
 				],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"owner": "C3/equipment",
@@ -6245,7 +6245,7 @@
 		},
 		{
 			"area": "equipment",
-			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/extendoGrip/ExtendoGripRenderHandler.java against behavior_pack/scripts/equipment/wrench-handler-registry.js and tests/stage6-static-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/extendoGrip/ExtendoGripRenderHandler.java against behavior_pack/scripts/equipment/wrench-handler-registry.js and tests/gearbox-render-connection.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/equipment/wrench-handler-registry.js"
@@ -6254,7 +6254,7 @@
 					"P8.6/C3/equipment/com.simibubi.create.content.equipment.extendoGrip.ExtendoGripRenderHandler"
 				],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/gearbox-render-connection.test.mjs"
 				]
 			},
 			"owner": "C3/equipment",
@@ -6985,7 +6985,7 @@
 		},
 		{
 			"area": "equipment",
-			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/toolbox/RadialToolboxMenu.java against behavior_pack/scripts/equipment/toolbox-bindings.js and tests/stage6-static-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/toolbox/RadialToolboxMenu.java against behavior_pack/scripts/equipment/toolbox-bindings.js and tests/creative-menu-policy.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/equipment/toolbox-bindings.js"
@@ -6994,7 +6994,7 @@
 					"P8.6/C3/equipment/com.simibubi.create.content.equipment.toolbox.RadialToolboxMenu"
 				],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"owner": "C3/equipment",
@@ -7165,7 +7165,7 @@
 		},
 		{
 			"area": "equipment",
-			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/toolbox/ToolboxMenu.java against behavior_pack/scripts/equipment/toolbox-bindings.js and tests/stage6-static-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/toolbox/ToolboxMenu.java against behavior_pack/scripts/equipment/toolbox-bindings.js and tests/creative-menu-policy.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/equipment/toolbox-bindings.js"
@@ -7174,7 +7174,7 @@
 					"P8.6/C3/equipment/com.simibubi.create.content.equipment.toolbox.ToolboxMenu"
 				],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"owner": "C3/equipment",
@@ -7365,7 +7365,7 @@
 		},
 		{
 			"area": "equipment",
-			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/wrench/WrenchEventHandler.java against behavior_pack/scripts/equipment/wrench-handler-registry.js and tests/stage6-static-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/wrench/WrenchEventHandler.java against behavior_pack/scripts/equipment/wrench-handler-registry.js and tests/motor-wrench-source-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/equipment/wrench-handler-registry.js"
@@ -7374,7 +7374,7 @@
 					"P8.6/C3/equipment/com.simibubi.create.content.equipment.wrench.WrenchEventHandler"
 				],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/motor-wrench-source-parity.test.mjs"
 				]
 			},
 			"owner": "C3/equipment",
@@ -7385,7 +7385,7 @@
 		},
 		{
 			"area": "equipment",
-			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/wrench/WrenchItem.java against behavior_pack/scripts/equipment/wrench-handler-registry.js and tests/stage6-static-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/wrench/WrenchItem.java against behavior_pack/scripts/equipment/wrench-handler-registry.js and tests/motor-wrench-source-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/equipment/wrench-handler-registry.js"
@@ -7394,7 +7394,7 @@
 					"P8.6/C3/equipment/com.simibubi.create.content.equipment.wrench.WrenchItem"
 				],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/motor-wrench-source-parity.test.mjs"
 				]
 			},
 			"owner": "C3/equipment",
@@ -7405,7 +7405,7 @@
 		},
 		{
 			"area": "equipment",
-			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/wrench/WrenchItemRenderer.java against behavior_pack/scripts/equipment/wrench-handler-registry.js and tests/stage6-static-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/wrench/WrenchItemRenderer.java against behavior_pack/scripts/equipment/wrench-handler-registry.js and tests/motor-wrench-source-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/equipment/wrench-handler-registry.js"
@@ -7414,7 +7414,7 @@
 					"P8.6/C3/equipment/com.simibubi.create.content.equipment.wrench.WrenchItemRenderer"
 				],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/motor-wrench-source-parity.test.mjs"
 				]
 			},
 			"owner": "C3/equipment",
@@ -7445,7 +7445,7 @@
 		},
 		{
 			"area": "equipment",
-			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/zapper/PlacementPatterns.java against behavior_pack/scripts/equipment/equipment-runtime.js and tests/stage6-static-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/zapper/PlacementPatterns.java against behavior_pack/scripts/equipment/equipment-runtime.js and tests/creative-motor-placement.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/equipment/equipment-runtime.js"
@@ -7454,7 +7454,7 @@
 					"P8.6/C3/equipment/com.simibubi.create.content.equipment.zapper.PlacementPatterns"
 				],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/creative-motor-placement.test.mjs"
 				]
 			},
 			"owner": "C3/equipment",
@@ -7485,7 +7485,7 @@
 		},
 		{
 			"area": "equipment",
-			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/zapper/ShootableGadgetRenderHandler.java against behavior_pack/scripts/equipment/wrench-handler-registry.js and tests/stage6-static-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/zapper/ShootableGadgetRenderHandler.java against behavior_pack/scripts/equipment/wrench-handler-registry.js and tests/gearbox-render-connection.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/equipment/wrench-handler-registry.js"
@@ -7494,7 +7494,7 @@
 					"P8.6/C3/equipment/com.simibubi.create.content.equipment.zapper.ShootableGadgetRenderHandler"
 				],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/gearbox-render-connection.test.mjs"
 				]
 			},
 			"owner": "C3/equipment",
@@ -7645,7 +7645,7 @@
 		},
 		{
 			"area": "equipment",
-			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/zapper/terrainzapper/PlacementOptions.java against behavior_pack/scripts/equipment/equipment-runtime.js and tests/stage6-static-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/zapper/terrainzapper/PlacementOptions.java against behavior_pack/scripts/equipment/equipment-runtime.js and tests/creative-motor-placement.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/equipment/equipment-runtime.js"
@@ -7654,7 +7654,7 @@
 					"P8.6/C3/equipment/com.simibubi.create.content.equipment.zapper.terrainzapper.PlacementOptions"
 				],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/creative-motor-placement.test.mjs"
 				]
 			},
 			"owner": "C3/equipment",
@@ -7785,7 +7785,7 @@
 		},
 		{
 			"area": "equipment",
-			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/zapper/terrainzapper/WorldshaperRenderHandler.java against behavior_pack/scripts/equipment/wrench-handler-registry.js and tests/worldshaper.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/zapper/terrainzapper/WorldshaperRenderHandler.java against behavior_pack/scripts/equipment/wrench-handler-registry.js and tests/gearbox-render-connection.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/equipment/wrench-handler-registry.js"
@@ -7794,7 +7794,7 @@
 					"P8.6/C3/equipment/com.simibubi.create.content.equipment.zapper.terrainzapper.WorldshaperRenderHandler"
 				],
 				"staticTests": [
-					"tests/worldshaper.test.mjs"
+					"tests/gearbox-render-connection.test.mjs"
 				]
 			},
 			"owner": "C3/equipment",
@@ -7925,7 +7925,7 @@
 		},
 		{
 			"area": "equipment",
-			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/zapper/ZapperRenderHandler.java against behavior_pack/scripts/equipment/wrench-handler-registry.js and tests/stage6-static-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/equipment/zapper/ZapperRenderHandler.java against behavior_pack/scripts/equipment/wrench-handler-registry.js and tests/gearbox-render-connection.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/equipment/wrench-handler-registry.js"
@@ -7934,7 +7934,7 @@
 					"P8.6/C3/equipment/com.simibubi.create.content.equipment.zapper.ZapperRenderHandler"
 				],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/gearbox-render-connection.test.mjs"
 				]
 			},
 			"owner": "C3/equipment",
@@ -8405,7 +8405,7 @@
 		},
 		{
 			"area": "fluid_heat",
-			"contract": "Audit src/main/java/com/simibubi/create/content/fluids/PipeConnection.java against behavior_pack/scripts/fluids/fluid-network.js and tests/fluid-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/fluids/PipeConnection.java against behavior_pack/scripts/fluids/fluid-network.js and tests/gearbox-render-connection.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/fluids/fluid-network.js"
@@ -8414,7 +8414,7 @@
 					"P8.6/C3/fluid_heat/com.simibubi.create.content.fluids.PipeConnection"
 				],
 				"staticTests": [
-					"tests/fluid-network.test.mjs"
+					"tests/gearbox-render-connection.test.mjs"
 				]
 			},
 			"owner": "C3/fluid_heat",
@@ -8445,7 +8445,7 @@
 		},
 		{
 			"area": "fluid_heat",
-			"contract": "Audit src/main/java/com/simibubi/create/content/fluids/pipes/EncasedPipeBlock.java against behavior_pack/scripts/fluids/fluid-network.js and tests/fluid-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/fluids/pipes/EncasedPipeBlock.java against behavior_pack/scripts/fluids/fluid-network.js and tests/encased-cogwheel-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/fluids/fluid-network.js"
@@ -8454,7 +8454,7 @@
 					"P8.6/C3/fluid_heat/com.simibubi.create.content.fluids.pipes.EncasedPipeBlock"
 				],
 				"staticTests": [
-					"tests/fluid-network.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"owner": "C3/fluid_heat",
@@ -9485,16 +9485,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/base/AbstractEncasedShaftBlock.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/base/AbstractEncasedShaftBlock.java against behavior_pack/scripts/kinetics/encased-shaft-parity.js and tests/encased-shaft-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.base.AbstractEncasedShaftBlock"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -9585,16 +9585,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/base/DirectionalShaftHalvesBlockEntity.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/base/DirectionalShaftHalvesBlockEntity.java against behavior_pack/scripts/kinetics/encased-shaft-parity.js and tests/encased-shaft-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.base.DirectionalShaftHalvesBlockEntity"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -9885,16 +9885,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/base/ShaftRenderer.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/base/ShaftRenderer.java against behavior_pack/scripts/kinetics/encased-shaft-parity.js and tests/encased-shaft-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.base.ShaftRenderer"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -9905,16 +9905,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/base/ShaftVisual.java against behavior_pack/scripts/kinetics/kinetic-visual-contract.js and tests/generate-stage3-visual-textures.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/base/ShaftVisual.java against behavior_pack/scripts/kinetics/encased-shaft-parity.js and tests/encased-shaft-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-visual-contract.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.base.ShaftVisual"
 				],
 				"staticTests": [
-					"tests/generate-stage3-visual-textures.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -10725,16 +10725,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/chainDrive/ChainDriveBlock.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/core-material-chain-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/chainDrive/ChainDriveBlock.java against behavior_pack/scripts/kinetics/chain-drive-parity.js and tests/chain-drive-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/chain-drive-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.chainDrive.ChainDriveBlock"
 				],
 				"staticTests": [
-					"tests/core-material-chain-contract.test.mjs"
+					"tests/chain-drive-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -10745,16 +10745,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/chainDrive/ChainDriveGenerator.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/core-material-chain-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/chainDrive/ChainDriveGenerator.java against behavior_pack/scripts/kinetics/chain-drive-parity.js and tests/chain-drive-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/chain-drive-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.chainDrive.ChainDriveGenerator"
 				],
 				"staticTests": [
-					"tests/core-material-chain-contract.test.mjs"
+					"tests/chain-drive-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -10765,16 +10765,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/chainDrive/ChainGearshiftBlock.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/core-material-chain-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/chainDrive/ChainGearshiftBlock.java against behavior_pack/scripts/kinetics/chain-drive-parity.js and tests/chain-drive-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/chain-drive-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.chainDrive.ChainGearshiftBlock"
 				],
 				"staticTests": [
-					"tests/core-material-chain-contract.test.mjs"
+					"tests/chain-drive-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -10785,16 +10785,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/chainDrive/ChainGearshiftBlockEntity.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/core-material-chain-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/chainDrive/ChainGearshiftBlockEntity.java against behavior_pack/scripts/kinetics/chain-drive-parity.js and tests/chain-drive-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/chain-drive-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.chainDrive.ChainGearshiftBlockEntity"
 				],
 				"staticTests": [
-					"tests/core-material-chain-contract.test.mjs"
+					"tests/chain-drive-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -11865,16 +11865,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/fan/EncasedFanBlock.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/fan/EncasedFanBlock.java against behavior_pack/scripts/kinetics/encased-cogwheel-parity.js and tests/encased-cogwheel-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-cogwheel-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.fan.EncasedFanBlock"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -11885,16 +11885,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/fan/EncasedFanBlockEntity.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/fan/EncasedFanBlockEntity.java against behavior_pack/scripts/kinetics/encased-cogwheel-parity.js and tests/encased-cogwheel-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-cogwheel-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -11905,16 +11905,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/fan/EncasedFanRenderer.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/fan/EncasedFanRenderer.java against behavior_pack/scripts/kinetics/encased-cogwheel-parity.js and tests/encased-cogwheel-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-cogwheel-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.fan.EncasedFanRenderer"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -12205,16 +12205,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/gantry/GantryShaftBlock.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/gantry/GantryShaftBlock.java against behavior_pack/scripts/kinetics/encased-shaft-parity.js and tests/encased-shaft-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.gantry.GantryShaftBlock"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -12225,16 +12225,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/gantry/GantryShaftBlockEntity.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/gantry/GantryShaftBlockEntity.java against behavior_pack/scripts/kinetics/encased-shaft-parity.js and tests/encased-shaft-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.gantry.GantryShaftBlockEntity"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -12385,10 +12385,10 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/gauge/SpeedGaugeBlockEntity.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/content-material-gauge-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/gauge/SpeedGaugeBlockEntity.java against behavior_pack/scripts/kinetics/speed-controller-panel.js and tests/content-material-gauge-contract.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/speed-controller-panel.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.gauge.SpeedGaugeBlockEntity"
@@ -12425,16 +12425,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/gearbox/GearboxBlock.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/gearbox/GearboxBlock.java against behavior_pack/scripts/kinetics/gearbox-parity.js and tests/gearbox-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/gearbox-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.gearbox.GearboxBlock"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/gearbox-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -12445,16 +12445,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/gearbox/GearboxBlockEntity.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/gearbox/GearboxBlockEntity.java against behavior_pack/scripts/kinetics/gearbox-parity.js and tests/gearbox-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/gearbox-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.gearbox.GearboxBlockEntity"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/gearbox-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -12465,16 +12465,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/gearbox/GearboxRenderer.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/gearbox/GearboxRenderer.java against behavior_pack/scripts/kinetics/gearbox-parity.js and tests/gearbox-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/gearbox-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.gearbox.GearboxRenderer"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/gearbox-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -12485,16 +12485,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/gearbox/GearboxVisual.java against behavior_pack/scripts/kinetics/kinetic-visual-contract.js and tests/generate-stage3-visual-textures.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/gearbox/GearboxVisual.java against behavior_pack/scripts/kinetics/gearbox-parity.js and tests/gearbox-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-visual-contract.js"
+					"behavior_pack/scripts/kinetics/gearbox-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.gearbox.GearboxVisual"
 				],
 				"staticTests": [
-					"tests/generate-stage3-visual-textures.test.mjs"
+					"tests/gearbox-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -12505,16 +12505,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/gearbox/VerticalGearboxItem.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/vertical-mobility.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/gearbox/VerticalGearboxItem.java against behavior_pack/scripts/kinetics/gearbox-parity.js and tests/gearbox-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/gearbox-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.gearbox.VerticalGearboxItem"
 				],
 				"staticTests": [
-					"tests/vertical-mobility.test.mjs"
+					"tests/gearbox-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -12725,16 +12725,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/mechanicalArm/ArmPlacementPacket.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/mechanicalArm/ArmPlacementPacket.java against behavior_pack/scripts/kinetics/creative-motor-placement.js and tests/creative-motor-placement.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/creative-motor-placement.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.mechanicalArm.ArmPlacementPacket"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/creative-motor-placement.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -13065,7 +13065,7 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/motor/KineticScrollValueBehaviour.java against behavior_pack/scripts/kinetics/creative-motor-value-board.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/motor/KineticScrollValueBehaviour.java against behavior_pack/scripts/kinetics/creative-motor-value-board.js and tests/creative-motor-value-board.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/kinetics/creative-motor-value-board.js"
@@ -13074,7 +13074,7 @@
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.motor.KineticScrollValueBehaviour"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/creative-motor-value-board.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -13445,16 +13445,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/simpleRelays/AbstractShaftBlock.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/simpleRelays/AbstractShaftBlock.java against behavior_pack/scripts/kinetics/encased-shaft-parity.js and tests/encased-shaft-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.simpleRelays.AbstractShaftBlock"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -13465,16 +13465,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/simpleRelays/AbstractSimpleShaftBlock.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/simpleRelays/AbstractSimpleShaftBlock.java against behavior_pack/scripts/kinetics/encased-shaft-parity.js and tests/encased-shaft-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.simpleRelays.AbstractSimpleShaftBlock"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -13585,16 +13585,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/simpleRelays/CogwheelBlockItem.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/simpleRelays/CogwheelBlockItem.java against behavior_pack/scripts/kinetics/encased-cogwheel-parity.js and tests/encased-cogwheel-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-cogwheel-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.simpleRelays.CogwheelBlockItem"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -13605,16 +13605,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/simpleRelays/encased/EncasedCogCTBehaviour.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/simpleRelays/encased/EncasedCogCTBehaviour.java against behavior_pack/scripts/kinetics/encased-cogwheel-parity.js and tests/encased-cogwheel-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-cogwheel-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogCTBehaviour"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -13625,16 +13625,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/simpleRelays/encased/EncasedCogRenderer.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/simpleRelays/encased/EncasedCogRenderer.java against behavior_pack/scripts/kinetics/encased-cogwheel-parity.js and tests/encased-cogwheel-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-cogwheel-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogRenderer"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -13645,16 +13645,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/simpleRelays/encased/EncasedCogVisual.java against behavior_pack/scripts/kinetics/kinetic-visual-contract.js and tests/generate-stage3-visual-textures.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/simpleRelays/encased/EncasedCogVisual.java against behavior_pack/scripts/kinetics/encased-cogwheel-parity.js and tests/encased-cogwheel-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-visual-contract.js"
+					"behavior_pack/scripts/kinetics/encased-cogwheel-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogVisual"
 				],
 				"staticTests": [
-					"tests/generate-stage3-visual-textures.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -13665,16 +13665,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/simpleRelays/encased/EncasedCogwheelBlock.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/simpleRelays/encased/EncasedCogwheelBlock.java against behavior_pack/scripts/kinetics/encased-cogwheel-parity.js and tests/encased-cogwheel-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-cogwheel-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogwheelBlock"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -13685,16 +13685,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/simpleRelays/encased/EncasedShaftBlock.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/simpleRelays/encased/EncasedShaftBlock.java against behavior_pack/scripts/kinetics/encased-shaft-parity.js and tests/encased-shaft-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedShaftBlock"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -13725,16 +13725,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/simpleRelays/ShaftBlock.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/simpleRelays/ShaftBlock.java against behavior_pack/scripts/kinetics/encased-shaft-parity.js and tests/encased-shaft-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -13765,10 +13765,10 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/speedController/SpeedControllerBlock.java against behavior_pack/scripts/kinetics/boiler-controller.js and tests/boiler-controller.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/speedController/SpeedControllerBlock.java against behavior_pack/scripts/kinetics/speed-controller-panel.js and tests/boiler-controller.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/boiler-controller.js"
+					"behavior_pack/scripts/kinetics/speed-controller-panel.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.speedController.SpeedControllerBlock"
@@ -13785,10 +13785,10 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/speedController/SpeedControllerBlockEntity.java against behavior_pack/scripts/kinetics/boiler-controller.js and tests/boiler-controller.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/speedController/SpeedControllerBlockEntity.java against behavior_pack/scripts/kinetics/speed-controller-panel.js and tests/boiler-controller.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/boiler-controller.js"
+					"behavior_pack/scripts/kinetics/speed-controller-panel.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.speedController.SpeedControllerBlockEntity"
@@ -13805,10 +13805,10 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/speedController/SpeedControllerRenderer.java against behavior_pack/scripts/kinetics/boiler-controller.js and tests/boiler-controller.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/speedController/SpeedControllerRenderer.java against behavior_pack/scripts/kinetics/speed-controller-panel.js and tests/boiler-controller.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/boiler-controller.js"
+					"behavior_pack/scripts/kinetics/speed-controller-panel.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.speedController.SpeedControllerRenderer"
@@ -13825,16 +13825,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/steamEngine/PoweredShaftBlock.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/steamEngine/PoweredShaftBlock.java against behavior_pack/scripts/kinetics/encased-shaft-parity.js and tests/encased-shaft-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.steamEngine.PoweredShaftBlock"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -13845,16 +13845,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/steamEngine/PoweredShaftBlockEntity.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/steamEngine/PoweredShaftBlockEntity.java against behavior_pack/scripts/kinetics/encased-shaft-parity.js and tests/encased-shaft-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.steamEngine.PoweredShaftBlockEntity"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -14065,16 +14065,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/GearshiftBlock.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/GearshiftBlock.java against behavior_pack/scripts/kinetics/sequenced-gearshift-program.js and tests/sequenced-gearshift-program.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/sequenced-gearshift-program.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.GearshiftBlock"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/sequenced-gearshift-program.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -14085,16 +14085,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/GearshiftBlockEntity.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/GearshiftBlockEntity.java against behavior_pack/scripts/kinetics/sequenced-gearshift-program.js and tests/sequenced-gearshift-program.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/sequenced-gearshift-program.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.GearshiftBlockEntity"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/sequenced-gearshift-program.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -14105,16 +14105,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/sequencer/ConfigureSequencedGearshiftPacket.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/sequenced-assembly-belt-carrier.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/sequencer/ConfigureSequencedGearshiftPacket.java against behavior_pack/scripts/kinetics/sequenced-gearshift-program.js and tests/sequenced-gearshift-program.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/sequenced-gearshift-program.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.sequencer.ConfigureSequencedGearshiftPacket"
 				],
 				"staticTests": [
-					"tests/sequenced-assembly-belt-carrier.test.mjs"
+					"tests/sequenced-gearshift-program.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -14145,10 +14145,10 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/sequencer/InstructionSpeedModifiers.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/sequencer/InstructionSpeedModifiers.java against behavior_pack/scripts/kinetics/speed-controller-panel.js and tests/kinetic-network.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/speed-controller-panel.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.sequencer.InstructionSpeedModifiers"
@@ -14185,16 +14185,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/sequencer/SequencedGearshiftBlock.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/sequenced-assembly-belt-carrier.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/sequencer/SequencedGearshiftBlock.java against behavior_pack/scripts/kinetics/sequenced-gearshift-program.js and tests/sequenced-gearshift-program.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/sequenced-gearshift-program.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlock"
 				],
 				"staticTests": [
-					"tests/sequenced-assembly-belt-carrier.test.mjs"
+					"tests/sequenced-gearshift-program.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -14205,16 +14205,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/sequencer/SequencedGearshiftBlockEntity.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/sequenced-assembly-belt-carrier.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/sequencer/SequencedGearshiftBlockEntity.java against behavior_pack/scripts/kinetics/sequenced-gearshift-program.js and tests/sequenced-gearshift-program.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/sequenced-gearshift-program.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlockEntity"
 				],
 				"staticTests": [
-					"tests/sequenced-assembly-belt-carrier.test.mjs"
+					"tests/sequenced-gearshift-program.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -14225,16 +14225,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/sequencer/SequencedGearshiftGenerator.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/sequenced-assembly-belt-carrier.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/sequencer/SequencedGearshiftGenerator.java against behavior_pack/scripts/kinetics/sequenced-gearshift-program.js and tests/sequenced-gearshift-program.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/sequenced-gearshift-program.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftGenerator"
 				],
 				"staticTests": [
-					"tests/sequenced-assembly-belt-carrier.test.mjs"
+					"tests/sequenced-gearshift-program.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -14245,16 +14245,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/sequencer/SequencedGearshiftScreen.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/sequenced-assembly-belt-carrier.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/sequencer/SequencedGearshiftScreen.java against behavior_pack/scripts/kinetics/sequenced-gearshift-program.js and tests/sequenced-gearshift-program.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/sequenced-gearshift-program.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftScreen"
 				],
 				"staticTests": [
-					"tests/sequenced-assembly-belt-carrier.test.mjs"
+					"tests/sequenced-gearshift-program.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -14285,16 +14285,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/SplitShaftBlockEntity.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/SplitShaftBlockEntity.java against behavior_pack/scripts/kinetics/encased-shaft-parity.js and tests/encased-shaft-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.SplitShaftBlockEntity"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -14305,16 +14305,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/SplitShaftRenderer.java against behavior_pack/scripts/kinetics/kinetic-network.js and tests/kinetic-network.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/SplitShaftRenderer.java against behavior_pack/scripts/kinetics/encased-shaft-parity.js and tests/encased-shaft-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.SplitShaftRenderer"
 				],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -14325,16 +14325,16 @@
 		},
 		{
 			"area": "kinetics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/SplitShaftVisual.java against behavior_pack/scripts/kinetics/kinetic-visual-contract.js and tests/generate-stage3-visual-textures.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/kinetics/transmission/SplitShaftVisual.java against behavior_pack/scripts/kinetics/encased-shaft-parity.js and tests/encased-shaft-parity.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-visual-contract.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.SplitShaftVisual"
 				],
 				"staticTests": [
-					"tests/generate-stage3-visual-textures.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"owner": "C3/kinetics",
@@ -15445,7 +15445,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/depot/EjectorPlacementPacket.java against behavior_pack/scripts/logistics/package-network-state.js and tests/package-network-state.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/depot/EjectorPlacementPacket.java against behavior_pack/scripts/logistics/package-network-state.js and tests/creative-motor-placement.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/package-network-state.js"
@@ -15454,7 +15454,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.depot.EjectorPlacementPacket"
 				],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-placement.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -15645,7 +15645,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelBehaviour.java against behavior_pack/scripts/logistics/package-network-state.js and tests/package-network-state.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelBehaviour.java against behavior_pack/scripts/logistics/package-network-state.js and tests/creative-motor-panel.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/package-network-state.js"
@@ -15654,7 +15654,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour"
 				],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -15665,7 +15665,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelBlock.java against behavior_pack/scripts/logistics/package-network-state.js and tests/package-network-state.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelBlock.java against behavior_pack/scripts/logistics/package-network-state.js and tests/creative-motor-panel.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/package-network-state.js"
@@ -15674,7 +15674,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock"
 				],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -15685,7 +15685,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelBlockEntity.java against behavior_pack/scripts/logistics/package-network-state.js and tests/package-network-state.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelBlockEntity.java against behavior_pack/scripts/logistics/package-network-state.js and tests/creative-motor-panel.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/package-network-state.js"
@@ -15694,7 +15694,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity"
 				],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -15705,7 +15705,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelBlockItem.java against behavior_pack/scripts/logistics/package-network-state.js and tests/package-network-state.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelBlockItem.java against behavior_pack/scripts/logistics/package-network-state.js and tests/creative-motor-panel.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/package-network-state.js"
@@ -15714,7 +15714,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockItem"
 				],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -15745,7 +15745,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelConnection.java against behavior_pack/scripts/logistics/package-network-state.js and tests/package-network-state.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelConnection.java against behavior_pack/scripts/logistics/package-network-state.js and tests/creative-motor-panel.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/package-network-state.js"
@@ -15754,7 +15754,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.factoryBoard.FactoryPanelConnection"
 				],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -15765,7 +15765,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelConnectionHandler.java against behavior_pack/scripts/logistics/package-network-state.js and tests/package-network-state.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelConnectionHandler.java against behavior_pack/scripts/logistics/package-network-state.js and tests/creative-motor-panel.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/package-network-state.js"
@@ -15774,7 +15774,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.factoryBoard.FactoryPanelConnectionHandler"
 				],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -15785,7 +15785,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelConnectionPacket.java against behavior_pack/scripts/logistics/package-network-state.js and tests/package-network-state.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelConnectionPacket.java against behavior_pack/scripts/logistics/package-network-state.js and tests/creative-motor-panel.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/package-network-state.js"
@@ -15794,7 +15794,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.factoryBoard.FactoryPanelConnectionPacket"
 				],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -15805,7 +15805,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelEffectPacket.java against behavior_pack/scripts/logistics/package-network-state.js and tests/package-network-state.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelEffectPacket.java against behavior_pack/scripts/logistics/package-network-state.js and tests/creative-motor-panel.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/package-network-state.js"
@@ -15814,7 +15814,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.factoryBoard.FactoryPanelEffectPacket"
 				],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -15845,7 +15845,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelPosition.java against behavior_pack/scripts/logistics/package-network-state.js and tests/package-network-state.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelPosition.java against behavior_pack/scripts/logistics/package-network-state.js and tests/creative-motor-panel.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/package-network-state.js"
@@ -15854,7 +15854,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.factoryBoard.FactoryPanelPosition"
 				],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -15865,7 +15865,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelRenderer.java against behavior_pack/scripts/logistics/package-network-state.js and tests/package-network-state.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelRenderer.java against behavior_pack/scripts/logistics/package-network-state.js and tests/creative-motor-panel.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/package-network-state.js"
@@ -15874,7 +15874,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.factoryBoard.FactoryPanelRenderer"
 				],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -15885,7 +15885,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelScreen.java against behavior_pack/scripts/logistics/package-network-state.js and tests/package-network-state.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelScreen.java against behavior_pack/scripts/logistics/package-network-state.js and tests/creative-motor-panel.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/package-network-state.js"
@@ -15894,7 +15894,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.factoryBoard.FactoryPanelScreen"
 				],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -15905,7 +15905,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelSetItemMenu.java against behavior_pack/scripts/logistics/package-network-state.js and tests/package-network-state.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelSetItemMenu.java against behavior_pack/scripts/logistics/package-network-state.js and tests/creative-menu-policy.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/package-network-state.js"
@@ -15914,7 +15914,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.factoryBoard.FactoryPanelSetItemMenu"
 				],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -15925,7 +15925,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelSetItemScreen.java against behavior_pack/scripts/logistics/package-network-state.js and tests/package-network-state.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelSetItemScreen.java against behavior_pack/scripts/logistics/package-network-state.js and tests/creative-motor-panel.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/package-network-state.js"
@@ -15934,7 +15934,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.factoryBoard.FactoryPanelSetItemScreen"
 				],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -15945,7 +15945,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelSlotPositioning.java against behavior_pack/scripts/logistics/package-network-state.js and tests/package-network-state.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelSlotPositioning.java against behavior_pack/scripts/logistics/package-network-state.js and tests/creative-motor-panel.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/package-network-state.js"
@@ -15954,7 +15954,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.factoryBoard.FactoryPanelSlotPositioning"
 				],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -15965,7 +15965,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelSupportBehaviour.java against behavior_pack/scripts/logistics/package-network-state.js and tests/package-network-state.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/factoryBoard/FactoryPanelSupportBehaviour.java against behavior_pack/scripts/logistics/package-network-state.js and tests/creative-motor-panel.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/package-network-state.js"
@@ -15974,7 +15974,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.factoryBoard.FactoryPanelSupportBehaviour"
 				],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -15985,7 +15985,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/filter/AbstractFilterMenu.java against behavior_pack/scripts/logistics/filter-expression.js and tests/filter-expression.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/filter/AbstractFilterMenu.java against behavior_pack/scripts/logistics/filter-expression.js and tests/creative-menu-policy.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/filter-expression.js"
@@ -15994,7 +15994,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.filter.AbstractFilterMenu"
 				],
 				"staticTests": [
-					"tests/filter-expression.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -16045,7 +16045,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/filter/AttributeFilterMenu.java against behavior_pack/scripts/logistics/filter-expression.js and tests/filter-expression.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/filter/AttributeFilterMenu.java against behavior_pack/scripts/logistics/filter-expression.js and tests/creative-menu-policy.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/filter-expression.js"
@@ -16054,7 +16054,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.filter.AttributeFilterMenu"
 				],
 				"staticTests": [
-					"tests/filter-expression.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -16145,7 +16145,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/filter/FilterMenu.java against behavior_pack/scripts/logistics/filter-expression.js and tests/filter-expression.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/filter/FilterMenu.java against behavior_pack/scripts/logistics/filter-expression.js and tests/creative-menu-policy.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/filter-expression.js"
@@ -16154,7 +16154,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.filter.FilterMenu"
 				],
 				"staticTests": [
-					"tests/filter-expression.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -16245,7 +16245,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/filter/PackageFilterMenu.java against behavior_pack/scripts/logistics/filter-expression.js and tests/filter-expression.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/filter/PackageFilterMenu.java against behavior_pack/scripts/logistics/filter-expression.js and tests/creative-menu-policy.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/filter-expression.js"
@@ -16254,7 +16254,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.filter.PackageFilterMenu"
 				],
 				"staticTests": [
-					"tests/filter-expression.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -18045,7 +18045,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/redstoneRequester/RedstoneRequesterMenu.java against behavior_pack/scripts/logistics/package-network-state.js and tests/redstone-device-configuration.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/redstoneRequester/RedstoneRequesterMenu.java against behavior_pack/scripts/logistics/package-network-state.js and tests/creative-menu-policy.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/package-network-state.js"
@@ -18054,7 +18054,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterMenu"
 				],
 				"staticTests": [
-					"tests/redstone-device-configuration.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -18265,7 +18265,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/stockTicker/StockKeeperCategoryMenu.java against behavior_pack/scripts/logistics/package-network-state.js and tests/rolling-stock-state.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/stockTicker/StockKeeperCategoryMenu.java against behavior_pack/scripts/logistics/package-network-state.js and tests/creative-menu-policy.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/package-network-state.js"
@@ -18274,7 +18274,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.stockTicker.StockKeeperCategoryMenu"
 				],
 				"staticTests": [
-					"tests/rolling-stock-state.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -18345,7 +18345,7 @@
 		},
 		{
 			"area": "logistics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/stockTicker/StockKeeperRequestMenu.java against behavior_pack/scripts/logistics/package-network-state.js and tests/rolling-stock-state.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/logistics/stockTicker/StockKeeperRequestMenu.java against behavior_pack/scripts/logistics/package-network-state.js and tests/creative-menu-policy.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/logistics/package-network-state.js"
@@ -18354,7 +18354,7 @@
 					"P8.6/C3/logistics/com.simibubi.create.content.logistics.stockTicker.StockKeeperRequestMenu"
 				],
 				"staticTests": [
-					"tests/rolling-stock-state.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"owner": "C3/logistics",
@@ -20085,7 +20085,7 @@
 		},
 		{
 			"area": "redstone_display",
-			"contract": "Audit src/main/java/com/simibubi/create/content/redstone/diodes/BrassDiodeScrollValueBehaviour.java against behavior_pack/scripts/redstone/redstone-runtime.js and tests/s3-14-redstone-device-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/redstone/diodes/BrassDiodeScrollValueBehaviour.java against behavior_pack/scripts/redstone/redstone-runtime.js and tests/creative-motor-value-board.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/redstone/redstone-runtime.js"
@@ -20094,7 +20094,7 @@
 					"P8.6/C3/redstone_display/com.simibubi.create.content.redstone.diodes.BrassDiodeScrollValueBehaviour"
 				],
 				"staticTests": [
-					"tests/s3-14-redstone-device-contract.test.mjs"
+					"tests/creative-motor-value-board.test.mjs"
 				]
 			},
 			"owner": "C3/redstone_display",
@@ -22125,7 +22125,7 @@
 		},
 		{
 			"area": "schematics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/schematics/cannon/SchematicannonMenu.java against behavior_pack/scripts/schematics/schematic-runtime.js and tests/stage4-p47-schematics-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/schematics/cannon/SchematicannonMenu.java against behavior_pack/scripts/schematics/schematic-runtime.js and tests/creative-menu-policy.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/schematics/schematic-runtime.js"
@@ -22134,7 +22134,7 @@
 					"P8.6/C3/schematics/com.simibubi.create.content.schematics.cannon.SchematicannonMenu"
 				],
 				"staticTests": [
-					"tests/stage4-p47-schematics-contract.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"owner": "C3/schematics",
@@ -22465,7 +22465,7 @@
 		},
 		{
 			"area": "schematics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/schematics/client/tools/PlacementToolBase.java against behavior_pack/scripts/schematics/schematic-runtime.js and tests/stage4-p47-schematics-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/schematics/client/tools/PlacementToolBase.java against behavior_pack/scripts/schematics/schematic-runtime.js and tests/creative-motor-placement.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/schematics/schematic-runtime.js"
@@ -22474,7 +22474,7 @@
 					"P8.6/C3/schematics/com.simibubi.create.content.schematics.client.tools.PlacementToolBase"
 				],
 				"staticTests": [
-					"tests/stage4-p47-schematics-contract.test.mjs"
+					"tests/creative-motor-placement.test.mjs"
 				]
 			},
 			"owner": "C3/schematics",
@@ -22865,7 +22865,7 @@
 		},
 		{
 			"area": "schematics",
-			"contract": "Audit src/main/java/com/simibubi/create/content/schematics/table/SchematicTableMenu.java against behavior_pack/scripts/schematics/schematic-runtime.js and tests/schematic-state.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/schematics/table/SchematicTableMenu.java against behavior_pack/scripts/schematics/schematic-runtime.js and tests/creative-menu-policy.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/schematics/schematic-runtime.js"
@@ -22874,7 +22874,7 @@
 					"P8.6/C3/schematics/com.simibubi.create.content.schematics.table.SchematicTableMenu"
 				],
 				"staticTests": [
-					"tests/schematic-state.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"owner": "C3/schematics",
@@ -24985,7 +24985,7 @@
 		},
 		{
 			"area": "trains",
-			"contract": "Audit src/main/java/com/simibubi/create/content/trains/schedule/ScheduleMenu.java against behavior_pack/scripts/trains/schedule-ast.js and tests/schedule-ast-runtime.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/trains/schedule/ScheduleMenu.java against behavior_pack/scripts/trains/schedule-ast.js and tests/creative-menu-policy.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/trains/schedule-ast.js"
@@ -24994,7 +24994,7 @@
 					"P8.6/C3/trains/com.simibubi.create.content.trains.schedule.ScheduleMenu"
 				],
 				"staticTests": [
-					"tests/schedule-ast-runtime.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"owner": "C3/trains",
@@ -25565,7 +25565,7 @@
 		},
 		{
 			"area": "trains",
-			"contract": "Audit src/main/java/com/simibubi/create/content/trains/track/BezierConnection.java against behavior_pack/scripts/trains/train-controller.js and tests/train-controller.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/trains/track/BezierConnection.java against behavior_pack/scripts/trains/train-controller.js and tests/gearbox-render-connection.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/trains/train-controller.js"
@@ -25574,7 +25574,7 @@
 					"P8.6/C3/trains/com.simibubi.create.content.trains.track.BezierConnection"
 				],
 				"staticTests": [
-					"tests/train-controller.test.mjs"
+					"tests/gearbox-render-connection.test.mjs"
 				]
 			},
 			"owner": "C3/trains",
@@ -25945,7 +25945,7 @@
 		},
 		{
 			"area": "trains",
-			"contract": "Audit src/main/java/com/simibubi/create/content/trains/track/TrackPlacement.java against behavior_pack/scripts/trains/portal-track-transfer.js and tests/portal-track-transfer.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/trains/track/TrackPlacement.java against behavior_pack/scripts/trains/portal-track-transfer.js and tests/creative-motor-placement.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/trains/portal-track-transfer.js"
@@ -25954,7 +25954,7 @@
 					"P8.6/C3/trains/com.simibubi.create.content.trains.track.TrackPlacement"
 				],
 				"staticTests": [
-					"tests/portal-track-transfer.test.mjs"
+					"tests/creative-motor-placement.test.mjs"
 				]
 			},
 			"owner": "C3/trains",
@@ -25965,7 +25965,7 @@
 		},
 		{
 			"area": "trains",
-			"contract": "Audit src/main/java/com/simibubi/create/content/trains/track/TrackPlacementOverlay.java against behavior_pack/scripts/trains/portal-track-transfer.js and tests/portal-track-transfer.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/content/trains/track/TrackPlacementOverlay.java against behavior_pack/scripts/trains/portal-track-transfer.js and tests/creative-motor-placement.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/trains/portal-track-transfer.js"
@@ -25974,7 +25974,7 @@
 					"P8.6/C3/trains/com.simibubi.create.content.trains.track.TrackPlacementOverlay"
 				],
 				"staticTests": [
-					"tests/portal-track-transfer.test.mjs"
+					"tests/creative-motor-placement.test.mjs"
 				]
 			},
 			"owner": "C3/trains",
@@ -26285,7 +26285,7 @@
 		},
 		{
 			"area": "worldgen",
-			"contract": "Audit src/main/java/com/simibubi/create/infrastructure/worldgen/AllPlacementModifiers.java against behavior_pack/scripts/materials/tree-fertilizer-runtime.js and tests/core-material-chain-contract.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/infrastructure/worldgen/AllPlacementModifiers.java against behavior_pack/scripts/materials/tree-fertilizer-runtime.js and tests/creative-motor-placement.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/materials/tree-fertilizer-runtime.js"
@@ -26294,7 +26294,7 @@
 					"P8.6/C3/worldgen/com.simibubi.create.infrastructure.worldgen.AllPlacementModifiers"
 				],
 				"staticTests": [
-					"tests/core-material-chain-contract.test.mjs"
+					"tests/creative-motor-placement.test.mjs"
 				]
 			},
 			"owner": "C3/worldgen",
@@ -26305,7 +26305,7 @@
 		},
 		{
 			"area": "worldgen",
-			"contract": "Audit src/main/java/com/simibubi/create/infrastructure/worldgen/ConfigPlacementFilter.java against behavior_pack/scripts/materials/tree-fertilizer-runtime.js and tests/filter-expression.test.mjs.",
+			"contract": "Audit src/main/java/com/simibubi/create/infrastructure/worldgen/ConfigPlacementFilter.java against behavior_pack/scripts/materials/tree-fertilizer-runtime.js and tests/creative-motor-placement.test.mjs.",
 			"evidence": {
 				"bedrockRuntime": [
 					"behavior_pack/scripts/materials/tree-fertilizer-runtime.js"
@@ -26314,7 +26314,7 @@
 					"P8.6/C3/worldgen/com.simibubi.create.infrastructure.worldgen.ConfigPlacementFilter"
 				],
 				"staticTests": [
-					"tests/filter-expression.test.mjs"
+					"tests/creative-motor-placement.test.mjs"
 				]
 			},
 			"owner": "C3/worldgen",

@@ -5,6 +5,7 @@ import { deviceConfigurationFields } from "./redstone-device-configuration.js";
 import { LINKED_CONTROLLER_CHANNELS } from "./linked-controller-bindings.js";
 
 function displayName(kind) {
+	if (kind === "rotation_speed_controller") return "转速控制器";
 	return kind.split("_").map(part => part[0].toUpperCase() + part.slice(1)).join(" ");
 }
 

@@ -3,7 +3,7 @@
   "minecraft:block": {
     "description": {
       "identifier": "createbedrock:belt",
-      "menu_category": { "category": "items", "group": "itemGroup.name.misc" },
+      "menu_category": {"category":"none","is_hidden_in_commands":false},
       "properties": {
         "createbedrock:belt_segment": ["single", "start", "middle", "end"]
       },

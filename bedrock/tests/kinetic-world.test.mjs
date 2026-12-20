@@ -25,6 +25,51 @@ function stateBlock(typeId, x, y, z, states) {
 	};
 }
 
+test("Creative Motor transmits only through its output face with Java world-axis speed signs", () => {
+	const names = ["down", "up", "north", "south", "west", "east"];
+	const normals = [[0,-1,0], [0,1,0], [0,0,-1], [0,0,1], [-1,0,0], [1,0,0]];
+	for (const [index, name] of names.entries()) for (const facing of [index, name]) {
+		const world = new KineticWorld();
+		const motor = facedBlock("createbedrock:creative_motor", 0, 64, 0, facing);
+		const [x,y,z] = normals[index], axis = x ? "x" : y ? "y" : "z";
+		const front = stateBlock("createbedrock:shaft", x, 64+y, z, { "createbedrock:axis": axis });
+		const back = stateBlock("createbedrock:shaft", -x, 64-y, -z, { "createbedrock:axis": axis });
+		for (const block of [motor, front, back]) world.trackPlacedBlock(block);
+		for (const rpm of [16, -32, 256]) {
+			world.setGeneratedSpeed(motor.dimension.id, motor.location, rpm);
+			world.tick();
+			assert.equal(world.speedAt(motor.dimension.id, front.location), rpm * (index % 2 ? 1 : -1), name);
+			assert.equal(world.speedAt(motor.dimension.id, back.location), 0, name);
+			assert.equal(world.generatedSpeedAt(motor.dimension.id, motor.location), rpm);
+		}
+		const restored = new KineticWorld();
+		restored.restore(world.snapshot());
+		restored.tick();
+		assert.equal(restored.snapshot().nodes.find(n => n.typeId === motor.typeId).facing, index);
+		assert.equal(restored.speedAt(motor.dimension.id, front.location), 256 * (index % 2 ? 1 : -1));
+		assert.equal(restored.speedAt(motor.dimension.id, back.location), 0);
+		world.trackBrokenBlock(motor.dimension.id, motor.location);
+		world.tick();
+		assert.equal(world.speedAt(motor.dimension.id, front.location), 0);
+	}
+});
+
+test("Creative Motor reorientation updates output ports while preserving configured RPM", () => {
+	const world = new KineticWorld();
+	const motor = facedBlock("createbedrock:creative_motor", 0, 64, 0, "south");
+	const north = stateBlock("createbedrock:shaft", 0, 64, -1, { "createbedrock:axis": "z" });
+	const south = stateBlock("createbedrock:shaft", 0, 64, 1, { "createbedrock:axis": "z" });
+	for (const block of [motor, north, south]) world.trackPlacedBlock(block);
+	world.setGeneratedSpeed(motor.dimension.id, motor.location, -128);
+	world.tick();
+	assert.equal(world.speedAt(motor.dimension.id, south.location), -128);
+	world.trackPlacedBlock(facedBlock(motor.typeId, 0, 64, 0, "north"));
+	world.tick();
+	assert.equal(world.generatedSpeedAt(motor.dimension.id, motor.location), -128);
+	assert.equal(world.speedAt(motor.dimension.id, north.location), 128);
+	assert.equal(world.speedAt(motor.dimension.id, south.location), 0);
+});
+
 test("KineticWorld tracks placement, hand-crank activation, and overload", () => {
 	const world = new KineticWorld();
 	const crank = block("createbedrock:hand_crank", 0, 64, 0);
@@ -184,7 +229,9 @@ test("KineticWorld can regulate in the opposite direction when the upper cog is 
 	const controller = facedBlock("createbedrock:rotation_speed_controller", 0, 64, 0, "east");
 	const inputShaft = facedBlock("createbedrock:shaft", 1, 64, 0, "east");
 	const largeCog = facedBlock("createbedrock:large_cogwheel", 0, 65, 0, "north");
-	const motor = facedBlock("createbedrock:creative_motor", 0, 65, -1, "north");
+	// The shaft must point south toward the cog; the old fixture incorrectly
+	// depended on power leaking through the back of a north-facing motor.
+	const motor = facedBlock("createbedrock:creative_motor", 0, 65, -1, "south");
 	for (const placed of [controller, inputShaft, largeCog, motor])
 		world.trackPlacedBlock(placed);
 	world.setSpeedControllerTarget("minecraft:overworld", controller.location, -48);
@@ -343,35 +390,75 @@ test("KineticWorld applies the large-to-small cogwheel ratio", () => {
 	world.trackPlacedBlock(crank);
 	world.trackPlacedBlock(block("createbedrock:shaft", 0, 65, 0));
 	world.trackPlacedBlock(block("createbedrock:large_cogwheel", 0, 66, 0));
-	world.trackPlacedBlock(block("createbedrock:cogwheel", 1, 66, 0));
+	world.trackPlacedBlock(block("createbedrock:cogwheel", 1, 66, 1));
 	world.activateHandCrank(crank);
 	world.tick();
 
-	assert.equal(world.speedAt("minecraft:overworld", { x: 1, y: 66, z: 0 }), -32);
+	assert.equal(world.speedAt("minecraft:overworld", { x: 1, y: 66, z: 1 }), -32);
 });
 
-test("KineticWorld uses a gearbox to redirect power across rotation axes", () => {
-	const world = new KineticWorld();
+test("KineticWorld rejects cardinal large-cog meshes and supports Java's perpendicular large-cog diagonal", () => {
+	const invalid = new KineticWorld();
 	const crank = block("createbedrock:hand_crank", 0, 64, 0);
-	world.trackPlacedBlock(crank);
-	world.trackPlacedBlock(block("createbedrock:gearbox", 0, 65, 0));
-	world.trackPlacedBlock(facedBlock("createbedrock:shaft", 1, 65, 0, 4));
-	world.activateHandCrank(crank);
-	world.tick();
+	invalid.trackPlacedBlock(crank);
+	invalid.trackPlacedBlock(block("createbedrock:shaft", 0, 65, 0));
+	invalid.trackPlacedBlock(block("createbedrock:large_cogwheel", 0, 66, 0));
+	invalid.trackPlacedBlock(block("createbedrock:large_cogwheel", 1, 66, 0));
+	invalid.activateHandCrank(crank);
+	invalid.tick();
+	assert.equal(invalid.speedAt("minecraft:overworld", { x: 1, y: 66, z: 0 }), 0);
 
-	assert.equal(world.speedAt("minecraft:overworld", { x: 1, y: 65, z: 0 }), 16);
+	const valid = new KineticWorld();
+	const source = block("createbedrock:hand_crank", 0, 64, 0);
+	valid.trackPlacedBlock(source);
+	valid.trackPlacedBlock(block("createbedrock:shaft", 0, 65, 0));
+	valid.trackPlacedBlock(block("createbedrock:large_cogwheel", 0, 66, 0));
+	valid.trackPlacedBlock(facedBlock("createbedrock:large_cogwheel", 1, 67, 0, "east"));
+	valid.activateHandCrank(source);
+	valid.tick();
+	assert.equal(valid.speedAt("minecraft:overworld", { x: 1, y: 67, z: 0 }), 16);
 });
 
-test("KineticWorld projects the Java Vertical Gearbox item as a three-axis transmission", () => {
+test("KineticWorld gives a horizontal gearbox four Java-sign-correct ports", () => {
 	const world = new KineticWorld();
-	const crank = block("createbedrock:hand_crank", 0, 64, 0);
-	world.trackPlacedBlock(crank);
-	world.trackPlacedBlock(block("createbedrock:vertical_gearbox", 0, 65, 0));
-	world.trackPlacedBlock(facedBlock("createbedrock:shaft", 1, 65, 0, 4));
-	world.activateHandCrank(crank);
+	const motor = facedBlock("createbedrock:creative_motor", -1, 64, 0, "east");
+	const gearbox = facedBlock("createbedrock:gearbox", 0, 64, 0, "up");
+	const east = stateBlock("createbedrock:shaft", 1, 64, 0, { "createbedrock:axis": "x" });
+	const north = stateBlock("createbedrock:shaft", 0, 64, -1, { "createbedrock:axis": "z" });
+	const south = stateBlock("createbedrock:shaft", 0, 64, 1, { "createbedrock:axis": "z" });
+	const forbidden = stateBlock("createbedrock:shaft", 0, 65, 0, { "createbedrock:axis": "y" });
+	for (const current of [motor, gearbox, east, north, south, forbidden]) world.trackPlacedBlock(current);
+	world.setGeneratedSpeed(motor.dimension.id, motor.location, 16);
 	world.tick();
 
-	assert.equal(world.speedAt("minecraft:overworld", { x: 1, y: 65, z: 0 }), 16);
+	assert.equal(world.speedAt("minecraft:overworld", east.location), -16);
+	assert.equal(world.speedAt("minecraft:overworld", north.location), -16);
+	assert.equal(world.speedAt("minecraft:overworld", south.location), 16);
+	assert.equal(world.speedAt("minecraft:overworld", forbidden.location), 0);
+	assert.deepEqual(world.gearboxPortSpeedsAt("minecraft:overworld", gearbox.location), {
+		east: -16,
+		north: -16,
+		south: 16,
+		west: 16
+	});
+});
+
+test("KineticWorld makes the Vertical Gearbox a four-port horizontal-axis variant", () => {
+	const world = new KineticWorld();
+	const motor = facedBlock("createbedrock:creative_motor", 0, 63, 0, "up");
+	const gearbox = stateBlock("createbedrock:vertical_gearbox", 0, 64, 0, { "minecraft:cardinal_direction": "north" });
+	const up = stateBlock("createbedrock:shaft", 0, 65, 0, { "createbedrock:axis": "y" });
+	const north = stateBlock("createbedrock:shaft", 0, 64, -1, { "createbedrock:axis": "z" });
+	const south = stateBlock("createbedrock:shaft", 0, 64, 1, { "createbedrock:axis": "z" });
+	const forbidden = stateBlock("createbedrock:shaft", 1, 64, 0, { "createbedrock:axis": "x" });
+	for (const current of [motor, gearbox, up, north, south, forbidden]) world.trackPlacedBlock(current);
+	world.setGeneratedSpeed(motor.dimension.id, motor.location, 32);
+	world.tick();
+
+	assert.equal(world.speedAt("minecraft:overworld", up.location), -32);
+	assert.equal(world.speedAt("minecraft:overworld", north.location), -32);
+	assert.equal(world.speedAt("minecraft:overworld", south.location), 32);
+	assert.equal(world.speedAt("minecraft:overworld", forbidden.location), 0);
 });
 
 test("KineticWorld lets an enabled clutch pass power and a disabled clutch isolate it", () => {
@@ -386,10 +473,18 @@ test("KineticWorld lets an enabled clutch pass power and a disabled clutch isola
 	world.activateHandCrank(crank);
 	world.tick();
 	assert.equal(world.speedAt("minecraft:overworld", shaft.location), 0);
+	assert.deepEqual(world.splitShaftPortSpeedsAt("minecraft:overworld", disabledClutch.location), {
+		negative: 16,
+		positive: 0
+	}, "a powered Java Clutch retains rotation on its source-side half-shaft");
 
 	world.trackPlacedBlock(enabledClutch);
 	world.tick();
 	assert.equal(world.speedAt("minecraft:overworld", shaft.location), 16);
+	assert.deepEqual(world.splitShaftPortSpeedsAt("minecraft:overworld", enabledClutch.location), {
+		negative: 16,
+		positive: 16
+	});
 	assert.equal(world.snapshot().nodes.find(node => node.typeId === "createbedrock:clutch").enabled, true);
 	assert.equal(world.setClutchEnabled("minecraft:overworld", disabledClutch.location, false), true);
 	world.tick();
@@ -402,14 +497,39 @@ test("KineticWorld transmits across a perpendicular encased chain-drive run", ()
 	const crank = block("createbedrock:hand_crank", 0, 64, 0);
 	world.trackPlacedBlock(crank);
 	world.trackPlacedBlock(block("createbedrock:shaft", 0, 65, 0));
-	world.trackPlacedBlock(block("createbedrock:encased_chain_drive", 0, 66, 0));
-	world.trackPlacedBlock(block("createbedrock:encased_chain_drive", 0, 66, 1));
+	world.trackPlacedBlock(stateBlock("createbedrock:encased_chain_drive", 0, 66, 0, { "createbedrock:chain_part": "start", "createbedrock:chain_connection_axis": "z" }));
+	world.trackPlacedBlock(stateBlock("createbedrock:encased_chain_drive", 0, 66, 1, { "createbedrock:chain_part": "end", "createbedrock:chain_connection_axis": "z" }));
 	const output = block("createbedrock:shaft", 0, 67, 1);
 	world.trackPlacedBlock(output);
 	world.activateHandCrank(crank);
 	world.tick();
 
 	assert.equal(world.speedAt("minecraft:overworld", output.location), 16);
+});
+
+test("Chain drives propagate only through facing chain ports, including mixed shaft axes", () => {
+	const dimension = "minecraft:overworld";
+	const world = new KineticWorld();
+	const source = facedBlock("createbedrock:creative_motor", 0, 63, 0, "up");
+	const first = stateBlock("createbedrock:encased_chain_drive", 0, 64, 0, {
+		"minecraft:facing_direction": "up", "createbedrock:chain_part": "start", "createbedrock:chain_connection_axis": "z"
+	});
+	const second = stateBlock("createbedrock:encased_chain_drive", 0, 64, 1, {
+		"minecraft:facing_direction": "east", "createbedrock:chain_part": "end", "createbedrock:chain_connection_axis": "z"
+	});
+	const output = facedBlock("createbedrock:shaft", 1, 64, 1, "east");
+	for (const placed of [source, first, second, output]) world.trackPlacedBlock(placed);
+	world.tick();
+	assert.equal(world.speedAt(dimension, output.location), 16);
+	const restored = new KineticWorld();
+	restored.restore(world.snapshot());
+	restored.tick();
+	assert.equal(restored.speedAt(dimension, output.location), 16);
+	restored.trackPlacedBlock(stateBlock(second.typeId, 0, 64, 1, {
+		"minecraft:facing_direction": "east", "createbedrock:chain_part": "none", "createbedrock:chain_connection_axis": "y"
+	}));
+	restored.tick();
+	assert.equal(restored.speedAt(dimension, output.location), 0);
 });
 
 test("KineticWorld transmits speed across persisted shaft belt links", () => {
@@ -557,13 +677,34 @@ test("KineticWorld carries power through the encased shaft and cogwheel variants
 	const crank = block("createbedrock:hand_crank", 0, 64, 0);
 	world.trackPlacedBlock(crank);
 	world.trackPlacedBlock(block("createbedrock:andesite_encased_shaft", 0, 65, 0));
-	world.trackPlacedBlock(block("createbedrock:brass_encased_cogwheel", 0, 66, 0));
+	world.trackPlacedBlock(stateBlock("createbedrock:brass_encased_cogwheel", 0, 66, 0, {
+		"minecraft:facing_direction": "up",
+		"createbedrock:bottom_shaft": 1,
+		"createbedrock:top_shaft": 0
+	}));
 	const output = block("createbedrock:andesite_encased_cogwheel", 1, 66, 0);
 	world.trackPlacedBlock(output);
 	world.activateHandCrank(crank);
 	world.tick();
 
 	assert.equal(world.speedAt("minecraft:overworld", output.location), -16);
+});
+
+test("Encased Cogwheel axial transmission requires the matching Java shaft end", () => {
+	for (const bottomShaft of [0, 1]) {
+		const world = new KineticWorld();
+		const crank = block("createbedrock:hand_crank", 0, 64, 0);
+		const cog = stateBlock("createbedrock:andesite_encased_cogwheel", 0, 65, 0, {
+			"minecraft:facing_direction": "up",
+			"createbedrock:bottom_shaft": bottomShaft,
+			"createbedrock:top_shaft": 0
+		});
+		world.trackPlacedBlock(crank);
+		world.trackPlacedBlock(cog);
+		world.activateHandCrank(crank);
+		world.tick();
+		assert.equal(world.speedAt("minecraft:overworld", cog.location), bottomShaft ? 16 : 0);
+	}
 });
 
 test("KineticWorld reverses only the output side of a powered gearshift and persists it", () => {
@@ -581,6 +722,10 @@ test("KineticWorld reverses only the output side of a powered gearshift and pers
 	assert.equal(world.setGearshiftReversed("minecraft:overworld", gearshift.location, true), true);
 	world.tick();
 	assert.equal(world.speedAt("minecraft:overworld", output.location), -16);
+	assert.deepEqual(world.splitShaftPortSpeedsAt("minecraft:overworld", gearshift.location), {
+		negative: 16,
+		positive: -16
+	});
 
 	const restored = new KineticWorld();
 	restored.restore(world.snapshot());
@@ -602,8 +747,8 @@ test("KineticWorld respects gearshift and chain-gearshift states supplied at pla
 
 	const chainWorld = new KineticWorld();
 	const chainCrank = block("createbedrock:hand_crank", 0, 64, 0);
-	const chainGearshift = stateBlock("createbedrock:adjustable_chain_gearshift", 0, 66, 0, { "createbedrock:signal": 15 });
-	const chain = block("createbedrock:encased_chain_drive", 0, 66, 1);
+	const chainGearshift = stateBlock("createbedrock:adjustable_chain_gearshift", 0, 66, 0, { "createbedrock:signal": 15, "createbedrock:chain_part": "start", "createbedrock:chain_connection_axis": "z" });
+	const chain = stateBlock("createbedrock:encased_chain_drive", 0, 66, 1, { "createbedrock:chain_part": "end", "createbedrock:chain_connection_axis": "z" });
 	const chainOutput = block("createbedrock:shaft", 0, 67, 1);
 	chainWorld.trackPlacedBlock(chainCrank);
 	chainWorld.trackPlacedBlock(block("createbedrock:shaft", 0, 65, 0));
@@ -618,8 +763,8 @@ test("KineticWorld respects gearshift and chain-gearshift states supplied at pla
 test("KineticWorld applies and persists adjustable chain-gearshift analog speed modifiers", () => {
 	const world = new KineticWorld();
 	const crank = block("createbedrock:hand_crank", 0, 64, 0);
-	const gearshift = block("createbedrock:adjustable_chain_gearshift", 0, 66, 0);
-	const chain = block("createbedrock:encased_chain_drive", 0, 66, 1);
+	const gearshift = stateBlock("createbedrock:adjustable_chain_gearshift", 0, 66, 0, { "createbedrock:chain_part": "start", "createbedrock:chain_connection_axis": "z" });
+	const chain = stateBlock("createbedrock:encased_chain_drive", 0, 66, 1, { "createbedrock:chain_part": "end", "createbedrock:chain_connection_axis": "z" });
 	const output = block("createbedrock:shaft", 0, 67, 1);
 	world.trackPlacedBlock(crank);
 	world.trackPlacedBlock(block("createbedrock:shaft", 0, 65, 0));
@@ -704,7 +849,7 @@ test("KineticWorld keeps a powered shaft durable while its external engine sourc
 	assert.equal(restored.speedAt("minecraft:overworld", output.location), 0);
 });
 
-test("KineticWorld runs a bounded sequenced gearshift program only while redstone is powered", () => {
+test("KineticWorld runs a finite sequenced gearshift program after a redstone pulse", () => {
 	const world = new KineticWorld();
 	const crank = block("createbedrock:hand_crank", 0, 64, 0);
 	const gearshift = block("createbedrock:sequenced_gearshift", 0, 65, 0);
@@ -715,23 +860,56 @@ test("KineticWorld runs a bounded sequenced gearshift program only while redston
 		{ duration: 2, multiplier: 1 },
 		{ duration: 2, multiplier: -2 }
 	]);
-	world.activateHandCrank(crank, 8);
+	world.activateHandCrank(crank, 20);
 	world.tick();
 	assert.equal(world.speedAt("minecraft:overworld", output.location), 0);
 	world.setSequencedGearshiftPowered("minecraft:overworld", gearshift.location, true);
 	world.tick();
 	assert.equal(world.speedAt("minecraft:overworld", output.location), 16);
 	world.tick();
-	assert.equal(world.speedAt("minecraft:overworld", output.location), -32);
+	assert.equal(world.speedAt("minecraft:overworld", output.location), 16);
 	world.setSequencedGearshiftPowered("minecraft:overworld", gearshift.location, false);
 	world.tick();
-	assert.equal(world.speedAt("minecraft:overworld", output.location), 0);
+	assert.equal(world.speedAt("minecraft:overworld", output.location), -32);
 	const restored = new KineticWorld();
 	restored.restore(world.snapshot());
 	restored.tick();
+	assert.equal(restored.speedAt("minecraft:overworld", output.location), -32);
+	restored.tick();
+	restored.tick();
+	assert.equal(restored.speedAt("minecraft:overworld", output.location), 0);
 	restored.setSequencedGearshiftPowered("minecraft:overworld", gearshift.location, true);
 	restored.tick();
 	assert.equal(restored.speedAt("minecraft:overworld", output.location), 16);
 
-	assert.throws(() => world.configureSequencedGearshift("minecraft:overworld", gearshift.location, []), /one to sixteen/);
+	assert.throws(() => world.configureSequencedGearshift("minecraft:overworld", gearshift.location, []), /one to five/);
+});
+
+test("Sequenced Gearshift waits for the next rising edge and uses the actual input end for its ratio", () => {
+	const dimension = "minecraft:overworld";
+	const world = new KineticWorld();
+	const motor = facedBlock("createbedrock:creative_motor", 0, 65, 0, "down");
+	const gearshift = facedBlock("createbedrock:sequenced_gearshift", 0, 64, 0, "up");
+	const output = facedBlock("createbedrock:shaft", 0, 63, 0, "up");
+	for (const placed of [motor, gearshift, output]) world.trackPlacedBlock(placed);
+	world.configureSequencedGearshift(dimension, gearshift.location, [
+		{ type: "await" }, { type: "angle", value: 10, multiplier: -2 }, { type: "end" }
+	]);
+	world.tick();
+	world.setSequencedGearshiftPowered(dimension, gearshift.location, true);
+	world.tick();
+	assert.equal(world.sequencedGearshiftStateAt(dimension, gearshift.location).stage, 1);
+	assert.equal(world.speedAt(dimension, output.location), 0);
+	world.setSequencedGearshiftPowered(dimension, gearshift.location, false);
+	world.tick();
+	assert.equal(world.sequencedGearshiftStateAt(dimension, gearshift.location).active, true);
+	world.setSequencedGearshiftPowered(dimension, gearshift.location, true);
+	world.tick();
+	assert.equal(world.speedAt(dimension, output.location), 32);
+	world.tick();
+	world.tick();
+	assert.equal(world.speedAt(dimension, output.location), 0);
+	assert.equal(world.sequencedGearshiftStateAt(dimension, gearshift.location).active, false);
+	world.tick();
+	assert.equal(world.speedAt(dimension, output.location), 0);
 });

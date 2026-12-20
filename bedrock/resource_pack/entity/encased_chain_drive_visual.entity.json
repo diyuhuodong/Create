@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "createbedrock:encased_chain_drive_visual",
+      "geometry": { "default": "geometry.createbedrock.encased_chain_drive_visual" },
+      "materials": { "default": "entity_alphatest" },
+      "textures": { "default": "textures/createbedrock/kinetics/chain_drive_atlas" },
+      "render_controllers": ["controller.render.createbedrock.contraption"],
+      "animations": {
+        "chain_drive_visual": "animation.createbedrock.chain_drive_visual",
+        "chain_drive_visual_controller": "controller.animation.createbedrock.chain_drive_visual"
+      },
+      "scripts": {
+        "pre_animation": [
+          "variable.axis = query.property('createbedrock:axis');",
+          "variable.connection_axis = query.property('createbedrock:connection_axis');",
+          "variable.chain_part = query.property('createbedrock:chain_part');",
+          "variable.powered = query.property('createbedrock:powered');",
+          "variable.rpm = query.property('createbedrock:rpm');",
+          "variable.server_phase = query.property('createbedrock:phase');",
+          "variable.rotation_angle = variable.rpm == 0 ? variable.server_phase : (math.mod(query.time_stamp, 1200 / math.abs(variable.rpm)) + query.frame_alpha) * variable.rpm * 0.3 + variable.server_phase;",
+          "variable.root_x = variable.axis == 2 ? 90 : 0;",
+          "variable.root_z = variable.axis == 0 ? 90 : 0;",
+          "variable.casing_x = variable.chain_part == 0 ? (variable.axis == 1 ? 90 : 0) : (variable.axis == 1 ? 0 : (variable.connection_axis == 1 ? (variable.chain_part == 1 ? 270 : 90) : (variable.axis == 0 && variable.chain_part == 3 ? 180 : 0)));",
+          "variable.casing_y = variable.chain_part == 0 ? (variable.axis == 0 ? 90 : 0) : (variable.axis == 1 ? (variable.connection_axis == 0 ? (variable.chain_part == 3 ? 270 : 90) : (variable.chain_part == 3 ? 0 : 180)) : (variable.axis == 2 ? (variable.connection_axis == 1 ? 90 : (variable.chain_part == 3 ? 90 : 270)) : 0));"
+        ],
+        "animate": ["chain_drive_visual_controller"]
+      }
+    }
+  }
+}

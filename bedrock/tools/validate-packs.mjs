@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { buildDomainInventory } from "./domain-inventory.mjs";
+import { validateCreativeMenuPolicy } from "./creative-menu-policy.mjs";
 import { buildJavaRegistrationCatalog } from "./java-registration-catalog.mjs";
 import { buildMigrationLedger } from "./migration-ledger.mjs";
 import { buildP71AcquisitionLedger, validateP71AcquisitionLedger } from "./p7-1-acquisition-ledger.mjs";
@@ -124,6 +125,8 @@ function assertFreshGeneratedData(name, actual, expected) {
 	if (JSON.stringify(actual) !== JSON.stringify(expected))
 		throw new Error(`${name} is stale; run the matching generator before validation.`);
 }
+
+await validateCreativeMenuPolicy(resolve(bedrockRoot, "behavior_pack"));
 
 for (const directory of ["behavior_pack", "resource_pack"]) {
 	for (const file of await jsonFiles(resolve(bedrockRoot, directory)))

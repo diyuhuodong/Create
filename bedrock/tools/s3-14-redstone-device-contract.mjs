@@ -115,7 +115,8 @@ export async function validateStage3RedstoneDeviceSourceContract({ bedrockRoot =
 		if (block.format_version !== "1.26.0" || block["minecraft:block"]?.description?.identifier !== device.blockId)
 			throw new Error(`S3-14 block definition is invalid for ${device.blockId}`);
 		if (device.internal) {
-			if (block["minecraft:block"]?.description?.menu_category || block["minecraft:block"]?.components?.["minecraft:loot"])
+			const category = block["minecraft:block"]?.description?.menu_category?.category;
+			if ((category && category !== "none") || block["minecraft:block"]?.components?.["minecraft:loot"])
 				throw new Error(`S3-14 ${device.blockId} must remain a hidden Java-internal block`);
 		} else {
 			const [loot, recipe] = await Promise.all([

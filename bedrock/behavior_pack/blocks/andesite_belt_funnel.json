@@ -1,7 +1,7 @@
 {
   "format_version": "1.26.0",
   "minecraft:block": {
-    "description": { "identifier": "createbedrock:andesite_belt_funnel", "menu_category": { "category": "items", "group": "itemGroup.name.misc" }, "traits": { "minecraft:placement_direction": { "enabled_states": ["minecraft:facing_direction"] } } },
+    "description": { "identifier": "createbedrock:andesite_belt_funnel", "menu_category": {"category":"none","is_hidden_in_commands":false}, "traits": { "minecraft:placement_direction": { "enabled_states": ["minecraft:facing_direction"] } } },
     "components": {
       "minecraft:destructible_by_explosion": { "explosion_resistance": 6 },
       "minecraft:destructible_by_mining": { "seconds_to_destroy": 1 },

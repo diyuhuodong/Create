@@ -47,7 +47,7 @@ const FIELD_SETS = Object.freeze({
 		{ defaultValue: "default", key: "networkId", label: "Logistics network", storage: "settings", type: "network" },
 		{ defaultValue: "", key: "targetAddress", label: "Target address (blank for all)", storage: "settings", type: "address" }
 	],
-	rotation_speed_controller: [{ key: "targetSpeed", label: "Target speed", max: 256, min: -256, type: "integer" }],
+	rotation_speed_controller: [{ key: "targetSpeed", label: "目标转速（RPM）", max: 256, min: -256, type: "integer" }],
 	stock_link: [
 		{ key: "filterItem", label: "Watched item", type: "item" },
 		{ key: "minimumStock", label: "Minimum stock", max: 4096, min: 1, type: "integer" },

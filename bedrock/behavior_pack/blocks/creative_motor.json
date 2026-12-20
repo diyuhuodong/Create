@@ -8,6 +8,9 @@
       "traits": { "minecraft:placement_direction": { "enabled_states": ["minecraft:facing_direction"] } }
     },
     "components": {
+      "createbedrock:motor_placement": {},
+      "minecraft:collision_box": { "origin": [-5, 3, -8], "size": [10, 10, 14] },
+      "minecraft:selection_box": { "origin": [-5, 3, -8], "size": [10, 10, 14] },
       "minecraft:destructible_by_explosion": { "explosion_resistance": 6 },
       "minecraft:destructible_by_mining": { "seconds_to_destroy": 1 },
       "minecraft:geometry": "geometry.createbedrock.creative_motor",
@@ -35,12 +38,18 @@
         "condition": "query.block_state('minecraft:facing_direction') == 'down'",
         "components": {
           "minecraft:geometry": "geometry.createbedrock.creative_motor_vertical",
+          "minecraft:collision_box": { "origin": [-5, 0, -5], "size": [10, 14, 10] },
+          "minecraft:selection_box": { "origin": [-5, 0, -5], "size": [10, 14, 10] },
           "minecraft:transformation": { "rotation": [180, 0, 0] }
         }
       },
       {
         "condition": "query.block_state('minecraft:facing_direction') == 'up'",
-        "components": { "minecraft:geometry": "geometry.createbedrock.creative_motor_vertical" }
+        "components": {
+          "minecraft:geometry": "geometry.createbedrock.creative_motor_vertical",
+          "minecraft:collision_box": { "origin": [-5, 0, -5], "size": [10, 14, 10] },
+          "minecraft:selection_box": { "origin": [-5, 0, -5], "size": [10, 14, 10] }
+        }
       },
       {
         "condition": "query.block_state('minecraft:facing_direction') == 'north'",
@@ -48,11 +57,11 @@
       },
       {
         "condition": "query.block_state('minecraft:facing_direction') == 'west'",
-        "components": { "minecraft:transformation": { "rotation": [0, 90, 0] } }
+        "components": { "minecraft:transformation": { "rotation": [0, 270, 0] } }
       },
       {
         "condition": "query.block_state('minecraft:facing_direction') == 'east'",
-        "components": { "minecraft:transformation": { "rotation": [0, 270, 0] } }
+        "components": { "minecraft:transformation": { "rotation": [0, 90, 0] } }
       },
       {
         "condition": "query.block_state('createbedrock:kinetic_visual') == 1",

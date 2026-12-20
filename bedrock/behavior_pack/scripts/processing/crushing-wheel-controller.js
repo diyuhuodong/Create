@@ -37,6 +37,9 @@ export function deriveCrushingWheelControllerLocations(wheels) {
 			const axis = differences[0];
 			if (Math.abs(left[axis] - right[axis]) !== 2)
 				continue;
+			const axle = wheels[leftIndex].axis;
+			if (!AXES.includes(axle) || axle !== wheels[rightIndex].axis || axle === axis)
+				continue;
 			const location = { ...left, [axis]: (left[axis] + right[axis]) / 2 };
 			locations.set(locationKey(location), location);
 		}
@@ -68,8 +71,25 @@ export function resolveCrushingWheelControllerPair({ controller, wheels }) {
 			active: true,
 			rotationAxis: first.axis,
 			separationAxis,
-			speed: Math.min(Math.abs(first.speed), Math.abs(second.speed))
+			// Java: positive wheel-axis vector CROSS positive separation-axis
+			// vector, multiplied by the negative-side wheel's speed sign.
+			direction: crushingDirection(first.axis, separationAxis, first.speed),
+			speed: Math.abs(first.speed)
 		};
 	}
 	return { active: false, speed: 0 };
+}
+
+export function crushingDirection(rotationAxis, separationAxis, speed) {
+	const a = AXES.map(axis => axis === rotationAxis ? 1 : 0);
+	const b = AXES.map(axis => axis === separationAxis ? 1 : 0);
+	const cross = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+	return Object.fromEntries(AXES.map((axis, i) => [axis, cross[i] === 0 ? 0 : cross[i] * Math.sign(speed)]));
+}
+
+export function crushingOutlet(controller, direction) {
+	return {
+		location: Object.fromEntries(AXES.map(axis => [axis, controller[axis] + .5 + direction[axis] * .55])),
+		velocity: { x: direction.x * .25, y: direction.y > 0 ? .5 : 0, z: direction.z * .25 }
+	};
 }

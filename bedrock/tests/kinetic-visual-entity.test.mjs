@@ -15,13 +15,52 @@ test("kinetic visual entity float properties use float ranges and defaults", asy
 });
 
 test("kinetic visual controllers resolve a distinct animation alias", async () => {
-	for (const file of ["shaft_visual.entity.json", "cogwheel_visual.entity.json", "large_cogwheel_visual.entity.json", "crushing_wheel_visual.entity.json", "creative_motor_visual.entity.json"]) {
+	for (const file of ["shaft_visual.entity.json", "andesite_encased_shaft_visual.entity.json", "brass_encased_shaft_visual.entity.json", "metal_girder_encased_shaft_visual.entity.json", "cogwheel_visual.entity.json", "large_cogwheel_visual.entity.json", "andesite_encased_cogwheel_visual.entity.json", "brass_encased_cogwheel_visual.entity.json", "andesite_encased_large_cogwheel_visual.entity.json", "brass_encased_large_cogwheel_visual.entity.json", "crushing_wheel_visual.entity.json", "creative_motor_visual.entity.json", "gearbox_visual.entity.json", "clutch_visual.entity.json", "gearshift_visual.entity.json"]) {
 		const entity = JSON.parse(await readFile(resolve(root, "resource_pack/entity", file), "utf8"));
 		const description = entity["minecraft:client_entity"].description;
 		const controller = description.scripts.animate[0];
 		assert.match(controller, /_controller$/);
 		assert.match(description.animations[controller], /^controller\.animation\.createbedrock\./);
 	}
+});
+
+test("Clutch and Gearshift visuals use one Java casing with two independently driven half-shafts", async () => {
+	const animationSource = await readFile(resolve(root, "resource_pack/animations/kinetic-visual.animation.json"), "utf8");
+	for (const name of ["clutch", "gearshift"]) {
+		const [behaviorSource, entitySource, blockSource] = await Promise.all([
+			readFile(resolve(root, `behavior_pack/entities/${name}_visual.json`), "utf8"),
+			readFile(resolve(root, `resource_pack/entity/${name}_visual.entity.json`), "utf8"),
+			readFile(resolve(root, `behavior_pack/blocks/${name}.json`), "utf8")
+		]);
+		assert.match(behaviorSource, /createbedrock:rpm_negative/);
+		assert.match(behaviorSource, /createbedrock:rpm_positive/);
+		assert.match(behaviorSource, /createbedrock:powered/);
+		assert.match(entitySource, /controlled_transmission_atlas/);
+		assert.match(entitySource, /variable\.angle_negative/);
+		assert.match(entitySource, /variable\.angle_positive/);
+		assert.match(blockSource, /createbedrock:kinetic_visual/);
+		assert.match(blockSource, new RegExp(`geometry\\.createbedrock\\.${name}_item`));
+	}
+	assert.match(animationSource, /controlled_transmission_casing_off/);
+	assert.match(animationSource, /controlled_transmission_casing_on/);
+	assert.match(animationSource, /controlled_transmission_down_shaft/);
+	assert.match(animationSource, /controlled_transmission_east_shaft/);
+});
+
+test("gearbox visual has one entity with four axis-selected Java half-shafts", async () => {
+	const [behaviorSource, entitySource, animationSource] = await Promise.all([
+		readFile(resolve(root, "behavior_pack/entities/gearbox_visual.json"), "utf8"),
+		readFile(resolve(root, "resource_pack/entity/gearbox_visual.entity.json"), "utf8"),
+		readFile(resolve(root, "resource_pack/animations/kinetic-visual.animation.json"), "utf8")
+	]);
+	for (const side of ["down", "up", "north", "south", "west", "east"]) {
+		assert.match(behaviorSource, new RegExp(`createbedrock:rpm_${side}`));
+		assert.match(entitySource, new RegExp(`angle_${side}`));
+		assert.match(animationSource, new RegExp(`gearbox_${side}_shaft`));
+	}
+	assert.match(entitySource, /gearbox_visual_x/);
+	assert.match(entitySource, /gearbox_visual_y/);
+	assert.match(entitySource, /gearbox_visual_z/);
 });
 
 test("creative motor visual renders the complete Java machine through one controller and one texture atlas", async () => {
@@ -60,6 +99,43 @@ test("crushing wheel uses the motor-style server phase and a separate orientatio
 	assert.match(animationSource, /"crushing_wheel"/);
 });
 
+test("shaft and cog visuals use one Java-model rotor and the shared level clock", async () => {
+	const animationSource = await readFile(resolve(root, "resource_pack/animations/kinetic-visual.animation.json"), "utf8");
+	assert.match(animationSource, /"kinetic_visual_root"/);
+	assert.match(animationSource, /"kinetic_visual_rotor"/);
+	assert.match(animationSource, /"variable\.rotation_angle"/);
+	assert.doesNotMatch(animationSource, /query\.anim_time \* query\.property\('createbedrock:rpm'\)/);
+
+	for (const name of ["shaft", "cogwheel", "large_cogwheel"]) {
+		const [behaviorSource, entitySource, blockSource] = await Promise.all([
+			readFile(resolve(root, `behavior_pack/entities/${name}_visual.json`), "utf8"),
+			readFile(resolve(root, `resource_pack/entity/${name}_visual.entity.json`), "utf8"),
+			readFile(resolve(root, `behavior_pack/blocks/${name}.json`), "utf8")
+		]);
+		assert.match(behaviorSource, /"createbedrock:phase"/);
+		assert.match(entitySource, /kinetic_component_atlas/);
+		assert.match(entitySource, /variable\.server_phase/);
+		assert.match(entitySource, /variable\.root_x/);
+		assert.match(entitySource, /variable\.root_z/);
+		assert.doesNotMatch(blockSource, /createbedrock_kinetic_component_atlas/);
+	}
+
+	const runtimeSource = await readFile(resolve(root, "behavior_pack/scripts/kinetics/kinetic-visual-runtime.js"), "utf8");
+	assert.match(runtimeSource, /kineticVisualPhaseOffset/);
+	assert.doesNotMatch(runtimeSource, /phaseMemory|phaseSeed|advanceVisualPhase/);
+});
+
+test("every kinetic visual helper has Chinese and English display text", async () => {
+	const [chinese, english] = await Promise.all([
+		readFile(resolve(root, "resource_pack/texts/zh_CN.lang"), "utf8"),
+		readFile(resolve(root, "resource_pack/texts/en_US.lang"), "utf8")
+	]);
+	for (const name of ["shaft_visual", "andesite_encased_shaft_visual", "brass_encased_shaft_visual", "metal_girder_encased_shaft_visual", "cogwheel_visual", "large_cogwheel_visual", "andesite_encased_cogwheel_visual", "brass_encased_cogwheel_visual", "andesite_encased_large_cogwheel_visual", "brass_encased_large_cogwheel_visual", "creative_motor_visual", "creative_motor_value_board", "crushing_wheel_visual", "gearbox_visual", "clutch_visual", "gearshift_visual"]) {
+		assert.match(chinese, new RegExp(`^entity\\.createbedrock:${name}\\.name=.+$`, "m"));
+		assert.match(english, new RegExp(`^entity\\.createbedrock:${name}\\.name=.+$`, "m"));
+	}
+});
+
 test("creative motor hides its static block only after a whole-machine visual is spawned at the shared location", async () => {
 	const [blockSource, contractSource, runtimeSource] = await Promise.all([
 		readFile(resolve(root, "behavior_pack/blocks/creative_motor.json"), "utf8"),
@@ -72,7 +148,7 @@ test("creative motor hides its static block only after a whole-machine visual is
 	assert.match(contractSource, /creative_motor[^\n]+hidesBlock: true/);
 	assert.match(contractSource, /creative_motor[^\n]+usesPhase: true/);
 	assert.match(runtimeSource, /setVisualBlockState\(block, Boolean\(visual\.hidesBlock\)\)/);
-	assert.match(runtimeSource, /function advanceVisualPhase/);
+	assert.match(runtimeSource, /localSign \* offset/);
 	assert.match(runtimeSource, /createbedrock:phase/);
 	assert.match(runtimeSource, /function visualLocation\(location\)/);
 	assert.match(runtimeSource, /dimension\.spawnEntity\(visual\.entityType, visualLocation\(node\.location\)\)/);
@@ -88,7 +164,7 @@ test("creative motor opens its RPM editor only from the visible Java-style value
 	assert.match(runtimeSource, /new ModalFormData\(\)/);
 	assert.match(runtimeSource, /world\.beforeEvents\.playerInteractWithBlock\.subscribe/);
 	assert.match(runtimeSource, /isCreativeMotorValueBox/);
-	assert.match(runtimeSource, /visible value box therefore opens an exact-RPM editor/);
+	assert.match(runtimeSource, /function handleCreativeMotorValueBox\(event\)/);
 	assert.match(runtimeSource, /showCreativeMotorConfiguration\(block, player\)/);
 	assert.match(runtimeSource, /parseCreativeMotorSpeed/);
 	assert.match(runtimeSource, /设为反转/);
@@ -110,7 +186,7 @@ test("creative motor projects Java-style RPM and direction onto the focused wren
 	assert.match(runtimeSource, /getBlockFromViewDirection/);
 	assert.match(runtimeSource, /isCreativeMotorValueBox/);
 	assert.match(runtimeSource, /faceLocation: hit\.faceLocation/);
-	assert.match(runtimeSource, /valueBoxCoordinate\(faceLocation\?\.x\)/);
+	assert.match(runtimeSource, /creativeMotorPanelPose\(facingDirection, face\)/);
 	assert.match(runtimeSource, /kineticWorld\.generatedSpeedAt/);
 	assert.match(converterSource, /function creativeMotorValueBoardAnimation/);
 	assert.match(converterSource, /digit_\$\{place\}/);

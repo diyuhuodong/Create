@@ -42910,12 +42910,12 @@
 		{
 			"domain": "loot_tables",
 			"evidence": [
-				"data/p7-1-acquisition-ledger.json"
+				"behavior_pack/loot_tables/blocks/clutch.json"
 			],
-			"rationale": "No one-to-one Bedrock loot JSON is required; acquisition is represented by the generated survival-acquisition ledger.",
+			"rationale": "The Java loot-table path has a concrete Bedrock loot projection.",
 			"source": "src/generated/resources/data/create/loot_table/blocks/clutch.json",
 			"sourceKey": "domain:loot_tables:src/generated/resources/data/create/loot_table/blocks/clutch.json",
-			"status": "not_applicable"
+			"status": "equivalent"
 		},
 		{
 			"domain": "loot_tables",
@@ -97581,7 +97581,7 @@
 	"schemaVersion": 1,
 	"summary": {
 		"deferred_compat": 114,
-		"equivalent": 7132,
-		"not_applicable": 1821
+		"equivalent": 7133,
+		"not_applicable": 1820
 	}
 }

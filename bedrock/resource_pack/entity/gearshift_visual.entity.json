@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "createbedrock:gearshift_visual",
+      "geometry": { "default": "geometry.createbedrock.gearshift_visual" },
+      "materials": { "default": "entity_alphatest" },
+      "textures": { "default": "textures/createbedrock/kinetics/controlled_transmission_atlas" },
+      "render_controllers": ["controller.render.createbedrock.contraption"],
+      "animations": {
+        "controlled_transmission_visual": "animation.createbedrock.controlled_transmission_visual",
+        "controlled_transmission_visual_controller": "controller.animation.createbedrock.controlled_transmission_visual"
+      },
+      "scripts": {
+        "pre_animation": [
+          "variable.axis = query.property('createbedrock:axis');",
+          "variable.powered = query.property('createbedrock:powered');",
+          "variable.rpm_negative = query.property('createbedrock:rpm_negative');",
+          "variable.rpm_positive = query.property('createbedrock:rpm_positive');",
+          "variable.server_phase = query.property('createbedrock:phase');",
+          "variable.angle_negative = variable.rpm_negative == 0 ? query.property('createbedrock:phase_negative') : (math.mod(query.time_stamp, 1200 / math.abs(variable.rpm_negative)) + query.frame_alpha) * variable.rpm_negative * 0.3 + variable.server_phase;",
+          "variable.angle_positive = variable.rpm_positive == 0 ? query.property('createbedrock:phase_positive') : (math.mod(query.time_stamp, 1200 / math.abs(variable.rpm_positive)) + query.frame_alpha) * variable.rpm_positive * 0.3 + variable.server_phase;",
+          "variable.casing_x = variable.axis == 1 ? 0 : 90;",
+          "variable.casing_y = variable.axis == 0 ? 90 : (variable.axis == 2 ? 180 : 0);"
+        ],
+        "animate": ["controlled_transmission_visual_controller"]
+      }
+    }
+  }
+}

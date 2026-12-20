@@ -51,7 +51,7 @@ export function crushingBeltEndpoints({ belts, controller }) {
 }
 
 /** Pick exactly one item entity for one active controller, avoiding incidental nearby drops. */
-export function selectCrushingEntityInput({ controller, endpoints, entities, pairActive }) {
+export function selectCrushingEntityInput({ controller, endpoints, entities, pairActive, direction }) {
 	if (pairActive !== true || !Array.isArray(entities))
 		return undefined;
 	const center = assertLocation(controller, "Crushing controller");
@@ -62,6 +62,7 @@ export function selectCrushingEntityInput({ controller, endpoints, entities, pai
 	})) ?? [];
 	intakeCenters.push({ x: center.x + 0.5, y: center.y + 0.5, z: center.z + 0.5 });
 	return entities
+		.filter(entity => !direction || !entity?.location || ["x", "y", "z"].reduce((sum, axis) => sum + (entity.location[axis] - center[axis] - .5) * direction[axis], 0) <= .25)
 		.filter(entity => typeof entity?.id === "string" && entity.id.length > 0 && entity.item
 			&& typeof entity.item.typeId === "string" && Number.isInteger(entity.item.count) && entity.item.count > 0
 			&& entity.location && intakeCenters.some(target => squaredDistance(entity.location, target) <= 0.64))

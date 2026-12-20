@@ -129,23 +129,23 @@
 		},
 		{
 			"evidence": [
-				"behavior_pack/recipes/andesite_encased_cogwheel.json"
+				"behavior_pack/scripts/kinetics/kinetic-runtime.js"
 			],
 			"identifier": "createbedrock:andesite_encased_cogwheel",
 			"registrationSourceKeys": [
 				"block:create:andesite_encased_cogwheel"
 			],
-			"status": "recipe_output"
+			"status": "runtime_transform"
 		},
 		{
 			"evidence": [
-				"behavior_pack/recipes/andesite_encased_large_cogwheel.json"
+				"behavior_pack/scripts/kinetics/kinetic-runtime.js"
 			],
 			"identifier": "createbedrock:andesite_encased_large_cogwheel",
 			"registrationSourceKeys": [
 				"block:create:andesite_encased_large_cogwheel"
 			],
-			"status": "recipe_output"
+			"status": "runtime_transform"
 		},
 		{
 			"evidence": [
@@ -798,23 +798,23 @@
 		},
 		{
 			"evidence": [
-				"behavior_pack/recipes/brass_encased_cogwheel.json"
+				"behavior_pack/scripts/kinetics/kinetic-runtime.js"
 			],
 			"identifier": "createbedrock:brass_encased_cogwheel",
 			"registrationSourceKeys": [
 				"block:create:brass_encased_cogwheel"
 			],
-			"status": "recipe_output"
+			"status": "runtime_transform"
 		},
 		{
 			"evidence": [
-				"behavior_pack/recipes/brass_encased_large_cogwheel.json"
+				"behavior_pack/scripts/kinetics/kinetic-runtime.js"
 			],
 			"identifier": "createbedrock:brass_encased_large_cogwheel",
 			"registrationSourceKeys": [
 				"block:create:brass_encased_large_cogwheel"
 			],
-			"status": "recipe_output"
+			"status": "runtime_transform"
 		},
 		{
 			"evidence": [
@@ -7749,13 +7749,13 @@
 		},
 		{
 			"evidence": [
-				"behavior_pack/recipes/metal_girder_encased_shaft.json"
+				"behavior_pack/scripts/kinetics/kinetic-runtime.js"
 			],
 			"identifier": "createbedrock:metal_girder_encased_shaft",
 			"registrationSourceKeys": [
 				"block:create:metal_girder_encased_shaft"
 			],
-			"status": "recipe_output"
+			"status": "runtime_transform"
 		},
 		{
 			"evidence": [
@@ -14017,9 +14017,9 @@
 		"creative_only": 5,
 		"loot_output": 2,
 		"not_survival_content": 3,
-		"recipe_output": 704,
+		"recipe_output": 699,
 		"runtime_state": 16,
-		"runtime_transform": 20,
+		"runtime_transform": 25,
 		"worldgen": 2
 	}
 }

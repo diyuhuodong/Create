@@ -5,6 +5,9 @@
     "createbedrock_axis": {
       "textures": "textures/create_java/block/axis"
     },
+    "createbedrock_kinetic_component_atlas": {
+      "textures": "textures/createbedrock/kinetics/kinetic_component_atlas"
+    },
     "createbedrock_blaze_active": {
       "textures": "textures/create_java/block/blaze_active"
     },
@@ -142,6 +145,12 @@
     },
     "createbedrock_clutch_on": {
       "textures": "textures/create_java/block/clutch_on"
+    },
+    "createbedrock_controlled_transmission_atlas": {
+      "textures": "textures/createbedrock/kinetics/controlled_transmission_atlas"
+    },
+    "createbedrock_chain_drive_atlas": {
+      "textures": "textures/createbedrock/kinetics/chain_drive_atlas"
     },
     "createbedrock_copper_casing": {
       "textures": "textures/create_java/block/copper_casing"
@@ -282,7 +291,10 @@
       "textures": "textures/create_java/block/crushing_wheel_plates"
     },
     "createbedrock_crushing_wheel_insert": {
-      "textures": "textures/create_java/block/crushing_wheel_insert"
+      "textures": "textures/createbedrock/kinetics/crushing_wheel_insert_baked"
+    },
+    "createbedrock_crushing_wheel_hub": {
+      "textures": "textures/createbedrock/kinetics/spruce_log_top"
     },
     "createbedrock_gearbox": {
       "textures": "textures/create_java/block/gearbox"

@@ -3,7 +3,7 @@
   "minecraft:block": {
     "description": {
       "identifier": "createbedrock:copper_valve_handle",
-      "menu_category": { "category": "items", "group": "itemGroup.name.misc" },
+      "menu_category": {"category":"construction","group":"createbedrock:creative_valve_handles"},
       "traits": { "minecraft:placement_direction": { "enabled_states": ["minecraft:facing_direction"] } }
     },
     "components": {

@@ -4728,7 +4728,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/stage4-dynamic-foundation-contract.test.mjs"
+					"tests/motor-wrench-source-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -4753,7 +4753,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/stage4-dynamic-foundation-contract.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -4778,7 +4778,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/stage4-dynamic-foundation-contract.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -5303,7 +5303,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/stage3-content-contract.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -5328,7 +5328,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/stage3-content-contract.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -5403,7 +5403,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/girder.test.mjs"
+					"tests/girder-encased-shaft-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -5453,7 +5453,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/girder.test.mjs"
+					"tests/girder-encased-shaft-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -5478,7 +5478,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/girder.test.mjs"
+					"tests/girder-encased-shaft-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -5503,7 +5503,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/girder.test.mjs"
+					"tests/creative-motor-placement.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -5528,7 +5528,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/girder.test.mjs"
+					"tests/girder-encased-shaft-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -7378,7 +7378,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -7828,7 +7828,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/gearbox-render-connection.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -8753,7 +8753,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -8978,7 +8978,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -9228,7 +9228,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/motor-wrench-source-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -9253,7 +9253,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/motor-wrench-source-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -9278,7 +9278,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/motor-wrench-source-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -9328,7 +9328,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/creative-motor-placement.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -9378,7 +9378,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/gearbox-render-connection.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -9578,7 +9578,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/creative-motor-placement.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -9753,7 +9753,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/worldshaper.test.mjs"
+					"tests/gearbox-render-connection.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -9928,7 +9928,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/stage6-static-contract.test.mjs"
+					"tests/gearbox-render-connection.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -10528,7 +10528,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/fluid-network.test.mjs"
+					"tests/gearbox-render-connection.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -10578,7 +10578,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/fluid-network.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -11870,7 +11870,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.base.AbstractEncasedShaftBlock"
@@ -11878,7 +11878,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -11995,7 +11995,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.base.DirectionalShaftHalvesBlockEntity"
@@ -12003,7 +12003,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -12370,7 +12370,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.base.ShaftRenderer"
@@ -12378,7 +12378,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -12395,7 +12395,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-visual-contract.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.base.ShaftVisual"
@@ -12403,7 +12403,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/generate-stage3-visual-textures.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -13420,7 +13420,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/chain-drive-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.chainDrive.ChainDriveBlock"
@@ -13428,7 +13428,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/core-material-chain-contract.test.mjs"
+					"tests/chain-drive-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -13445,7 +13445,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/chain-drive-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.chainDrive.ChainDriveGenerator"
@@ -13453,7 +13453,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/core-material-chain-contract.test.mjs"
+					"tests/chain-drive-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -13470,7 +13470,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/chain-drive-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.chainDrive.ChainGearshiftBlock"
@@ -13478,7 +13478,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/core-material-chain-contract.test.mjs"
+					"tests/chain-drive-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -13495,7 +13495,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/chain-drive-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.chainDrive.ChainGearshiftBlockEntity"
@@ -13503,7 +13503,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/core-material-chain-contract.test.mjs"
+					"tests/chain-drive-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -14845,7 +14845,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-cogwheel-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.fan.EncasedFanBlock"
@@ -14853,7 +14853,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -14870,7 +14870,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-cogwheel-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity"
@@ -14878,7 +14878,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -14895,7 +14895,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-cogwheel-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.fan.EncasedFanRenderer"
@@ -14903,7 +14903,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -15270,7 +15270,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.gantry.GantryShaftBlock"
@@ -15278,7 +15278,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -15295,7 +15295,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.gantry.GantryShaftBlockEntity"
@@ -15303,7 +15303,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -15495,7 +15495,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/speed-controller-panel.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.gauge.SpeedGaugeBlockEntity"
@@ -15545,7 +15545,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/gearbox-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.gearbox.GearboxBlock"
@@ -15553,7 +15553,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/gearbox-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -15570,7 +15570,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/gearbox-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.gearbox.GearboxBlockEntity"
@@ -15578,7 +15578,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/gearbox-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -15595,7 +15595,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/gearbox-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.gearbox.GearboxRenderer"
@@ -15603,7 +15603,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/gearbox-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -15620,7 +15620,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-visual-contract.js"
+					"behavior_pack/scripts/kinetics/gearbox-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.gearbox.GearboxVisual"
@@ -15628,7 +15628,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/generate-stage3-visual-textures.test.mjs"
+					"tests/gearbox-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -15645,7 +15645,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/gearbox-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.gearbox.VerticalGearboxItem"
@@ -15653,7 +15653,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/vertical-mobility.test.mjs"
+					"tests/gearbox-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -15920,7 +15920,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/creative-motor-placement.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.mechanicalArm.ArmPlacementPacket"
@@ -15928,7 +15928,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/creative-motor-placement.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -16353,7 +16353,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/creative-motor-value-board.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -16820,7 +16820,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.simpleRelays.AbstractShaftBlock"
@@ -16828,7 +16828,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -16845,7 +16845,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.simpleRelays.AbstractSimpleShaftBlock"
@@ -16853,7 +16853,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -16995,7 +16995,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-cogwheel-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.simpleRelays.CogwheelBlockItem"
@@ -17003,7 +17003,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -17020,7 +17020,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-cogwheel-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogCTBehaviour"
@@ -17028,7 +17028,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -17045,7 +17045,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-cogwheel-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogRenderer"
@@ -17053,7 +17053,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -17070,7 +17070,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-visual-contract.js"
+					"behavior_pack/scripts/kinetics/encased-cogwheel-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogVisual"
@@ -17078,7 +17078,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/generate-stage3-visual-textures.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -17095,7 +17095,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-cogwheel-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogwheelBlock"
@@ -17103,7 +17103,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-cogwheel-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -17120,7 +17120,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedShaftBlock"
@@ -17128,7 +17128,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -17170,7 +17170,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock"
@@ -17178,7 +17178,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -17220,7 +17220,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/boiler-controller.js"
+					"behavior_pack/scripts/kinetics/speed-controller-panel.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.speedController.SpeedControllerBlock"
@@ -17245,7 +17245,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/boiler-controller.js"
+					"behavior_pack/scripts/kinetics/speed-controller-panel.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.speedController.SpeedControllerBlockEntity"
@@ -17270,7 +17270,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/boiler-controller.js"
+					"behavior_pack/scripts/kinetics/speed-controller-panel.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.speedController.SpeedControllerRenderer"
@@ -17295,7 +17295,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.steamEngine.PoweredShaftBlock"
@@ -17303,7 +17303,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -17320,7 +17320,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.steamEngine.PoweredShaftBlockEntity"
@@ -17328,7 +17328,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -17595,7 +17595,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/sequenced-gearshift-program.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.GearshiftBlock"
@@ -17603,7 +17603,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/sequenced-gearshift-program.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -17620,7 +17620,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/sequenced-gearshift-program.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.GearshiftBlockEntity"
@@ -17628,7 +17628,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/sequenced-gearshift-program.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -17645,7 +17645,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/sequenced-gearshift-program.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.sequencer.ConfigureSequencedGearshiftPacket"
@@ -17653,7 +17653,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/sequenced-assembly-belt-carrier.test.mjs"
+					"tests/sequenced-gearshift-program.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -17695,7 +17695,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/speed-controller-panel.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.sequencer.InstructionSpeedModifiers"
@@ -17745,7 +17745,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/sequenced-gearshift-program.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlock"
@@ -17753,7 +17753,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/sequenced-assembly-belt-carrier.test.mjs"
+					"tests/sequenced-gearshift-program.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -17770,7 +17770,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/sequenced-gearshift-program.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlockEntity"
@@ -17778,7 +17778,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/sequenced-assembly-belt-carrier.test.mjs"
+					"tests/sequenced-gearshift-program.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -17795,7 +17795,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/sequenced-gearshift-program.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftGenerator"
@@ -17803,7 +17803,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/sequenced-assembly-belt-carrier.test.mjs"
+					"tests/sequenced-gearshift-program.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -17820,7 +17820,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/sequenced-gearshift-program.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftScreen"
@@ -17828,7 +17828,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/sequenced-assembly-belt-carrier.test.mjs"
+					"tests/sequenced-gearshift-program.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -17870,7 +17870,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.SplitShaftBlockEntity"
@@ -17878,7 +17878,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -17895,7 +17895,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-network.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.SplitShaftRenderer"
@@ -17903,7 +17903,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/kinetic-network.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -17920,7 +17920,7 @@
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"behavior_pack/scripts/kinetics/kinetic-visual-contract.js"
+					"behavior_pack/scripts/kinetics/encased-shaft-parity.js"
 				],
 				"platformScenarios": [
 					"P8.6/C3/kinetics/com.simibubi.create.content.kinetics.transmission.SplitShaftVisual"
@@ -17928,7 +17928,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/generate-stage3-visual-textures.test.mjs"
+					"tests/encased-shaft-parity.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -19328,7 +19328,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-placement.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -19578,7 +19578,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -19603,7 +19603,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -19628,7 +19628,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -19653,7 +19653,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -19703,7 +19703,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -19728,7 +19728,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -19753,7 +19753,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -19778,7 +19778,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -19828,7 +19828,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -19853,7 +19853,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -19878,7 +19878,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -19903,7 +19903,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -19928,7 +19928,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -19953,7 +19953,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -19978,7 +19978,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/package-network-state.test.mjs"
+					"tests/creative-motor-panel.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -20003,7 +20003,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/filter-expression.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -20078,7 +20078,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/filter-expression.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -20203,7 +20203,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/filter-expression.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -20328,7 +20328,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/filter-expression.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -22578,7 +22578,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/redstone-device-configuration.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -22853,7 +22853,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/rolling-stock-state.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -22953,7 +22953,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/rolling-stock-state.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -25128,7 +25128,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/s3-14-redstone-device-contract.test.mjs"
+					"tests/creative-motor-value-board.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -27678,7 +27678,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/stage4-p47-schematics-contract.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -28103,7 +28103,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/stage4-p47-schematics-contract.test.mjs"
+					"tests/creative-motor-placement.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -28603,7 +28603,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/schematic-state.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -31253,7 +31253,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/schedule-ast-runtime.test.mjs"
+					"tests/creative-menu-policy.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -31978,7 +31978,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/train-controller.test.mjs"
+					"tests/gearbox-render-connection.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -32453,7 +32453,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/portal-track-transfer.test.mjs"
+					"tests/creative-motor-placement.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -32478,7 +32478,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/portal-track-transfer.test.mjs"
+					"tests/creative-motor-placement.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -32878,7 +32878,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/core-material-chain-contract.test.mjs"
+					"tests/creative-motor-placement.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -32903,7 +32903,7 @@
 				"resourceProjections": [],
 				"staticContracts": [],
 				"staticTests": [
-					"tests/filter-expression.test.mjs"
+					"tests/creative-motor-placement.test.mjs"
 				]
 			},
 			"evidenceState": "linked"
@@ -147040,21 +147040,21 @@
 			"owner": "R3/acquisition",
 			"recordType": "domain",
 			"sourceKey": "domain:loot_tables:src/generated/resources/data/create/loot_table/blocks/clutch.json",
-			"status": "not_applicable",
+			"status": "equivalent",
 			"subject": "src/generated/resources/data/create/loot_table/blocks/clutch.json",
 			"javaSources": [
 				"src/generated/resources/data/create/loot_table/blocks/clutch.json"
 			],
 			"evidence": {
 				"bedrockRuntime": [
-					"data/p7-1-acquisition-ledger.json"
+					"behavior_pack/loot_tables/blocks/clutch.json"
 				],
 				"platformScenarios": [
 					"P8.6/domain/domain%3Aloot_tables%3Asrc%2Fgenerated%2Fresources%2Fdata%2Fcreate%2Floot_table%2Fblocks%2Fclutch.json"
 				],
 				"resourceProjections": [],
 				"staticContracts": [
-					"data/p7-1-acquisition-ledger.json"
+					"behavior_pack/loot_tables/blocks/clutch.json"
 				],
 				"staticTests": [
 					"tests/p8-c5-parity-evidence.test.mjs#domain:domain%3Aloot_tables%3Asrc%2Fgenerated%2Fresources%2Fdata%2Fcreate%2Floot_table%2Fblocks%2Fclutch.json"
@@ -314504,10 +314504,10 @@
 		},
 		"status": {
 			"deferred_compat": 114,
-			"equivalent": 8077,
+			"equivalent": 8078,
 			"implemented": 881,
 			"implemented_with_documented_difference": 329,
-			"not_applicable": 1866
+			"not_applicable": 1865
 		},
 		"total": 11267
 	}

@@ -53,7 +53,8 @@ export async function validateSequencedAssemblyContent({ bedrockRoot, dataRoot =
 		assert(definition?.description?.identifier === entry.id, `${entry.name} has the wrong item identifier`);
 		assert(definition?.components?.["minecraft:icon"] === icon, `${entry.name} has the wrong icon`);
 		assert(definition?.components?.["minecraft:max_stack_size"] === 64, `${entry.name} must stack to 64`);
-		assert(Boolean(definition.description.menu_category) === entry.visible, `${entry.name} creative-menu visibility differs from Java's intermediate-item role`);
+		const category = definition.description.menu_category?.category;
+		assert(Boolean(category && category !== "none") === entry.visible, `${entry.name} creative-menu visibility differs from Java's intermediate-item role`);
 		assert(atlas.texture_data?.[icon]?.textures === `textures/create_java/item/${entry.name}`, `${entry.name} item atlas entry is missing`);
 		assert(languageHas(english, `item.${entry.id}.name`), `${entry.name} English name is missing`);
 		assert(languageHas(chinese, `item.${entry.id}.name`), `${entry.name} Chinese name is missing`);

@@ -4,7 +4,7 @@ import { dirname, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { addTankFillLevels, convertBlazeBurnerObj, convertCreativeMotorShaftProxy, convertCreativeMotorValueBoard, convertCreativeMotorVisual, creativeMotorValueBoardAnimation, convertCrushingWheelControllerProxy, convertCrushingWheelObj, convertCrushingWheelVisual, convertCubeColumnParent, convertFullCubeParent, convertJavaModel } from "../tools/convert-java-models.mjs";
+import { addTankFillLevels, convertBlazeBurnerObj, convertControlledTransmissionVisual, convertCreativeMotorShaftProxy, convertCreativeMotorValueBoard, convertCreativeMotorVisual, creativeMotorValueBoardAnimation, convertCrushingWheelControllerProxy, convertCrushingWheelObj, convertCrushingWheelVisual, convertCubeColumnParent, convertEncasedCogwheelVisual, convertEncasedShaftVisual, convertFullCubeParent, convertGirderEncasedShaftVisual, convertJavaModel, convertKineticComponentVisual } from "../tools/convert-java-models.mjs";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -89,74 +89,152 @@ test("cube_column parent conversion preserves its end and side materials", () =>
 	assert.equal(cube.uv.north.material_instance, "side");
 });
 
-test("Crushing Wheel OBJ conversion emits standard cuboids instead of unsupported poly meshes", () => {
-	const geometry = convertCrushingWheelObj({
-		identifier: "geometry.createbedrock.crushing_wheel",
-		source: "v 0 0 0\nv 1 0 0\nf 1 2 1\nusemtl crushing_wheel_plates\n"
+test("Crushing Wheel conversion rejects dummy OBJ content instead of silently drawing a proxy", () => {
+	assert.throws(() => convertCrushingWheelObj({ identifier: "geometry.test", source: "v 0 0 0\nf 1 1 1\nusemtl plates\n" }));
+});
+
+test("kinetic component conversion keeps the complete Java mesh in one atlas-backed rotor", () => {
+	const geometry = convertKineticComponentVisual({
+		identifier: "geometry.createbedrock.kinetic_fixture",
+		model: {
+			texture_size: [32, 32],
+			textures: { axle: "create:block/axis", gear: "create:block/cogwheel" },
+			elements: [
+				{ from: [6, 0, 6], to: [10, 16, 10], faces: { north: { texture: "#axle", uv: [6, 0, 10, 16] } } },
+				{ from: [-1, 6, 6], to: [17, 10, 10], faces: { up: { texture: "#gear", uv: [7, 6, 16, 8] } } }
+			]
+		}
 	});
-	const cubes = geometry["minecraft:geometry"][0].bones[0].cubes;
-	assert.equal(cubes.length, 29);
-	assert.equal(JSON.stringify(geometry).includes("poly_mesh"), false);
-	assert.equal(cubes.some(cube => cube.uv.north.material_instance === "crushing_wheel_insert"), true);
-	assert.equal(cubes.filter(cube => cube.rotation?.[1] !== undefined).length, 16);
-	assert.equal(cubes.filter(cube => cube.rotation?.[1] === 0).length, 1);
-	assert.equal(cubes.some(cube => cube.origin[1] === 1.904 && cube.size[1] === 12.192), true);
-	assert.equal(cubes.some(cube => cube.size[0] === 8 * 30 / 34.250432 && cube.size[1] === 14), true);
+	const model = geometry["minecraft:geometry"][0];
+	assert.equal(model.description.texture_width, 512);
+	assert.deepEqual(model.bones.map(bone => bone.name), ["kinetic_visual_root", "kinetic_visual_rotor"]);
+	assert.equal(model.bones[1].parent, "kinetic_visual_root");
+	assert.equal(model.bones[1].cubes.length, 2);
+	assert.deepEqual(model.bones[1].cubes[0].uv.north, { material_instance: "default", uv: [12, 0], uv_size: [8, 32] });
+	assert.deepEqual(model.bones[1].cubes[1].uv.up, { material_instance: "default", uv: [103, 6], uv_size: [9, 2] });
+});
+
+test("Encased Shaft conversion keeps the Java casing fixed around one complete rotating shaft", () => {
+	const geometry = convertEncasedShaftVisual({
+		identifier: "geometry.createbedrock.encased_shaft_fixture",
+		casingModel: {
+			textures: { casing: "create:block/brass_casing" },
+			elements: [{
+				from: [0, 0, 0], to: [16, 16, 2],
+				faces: { north: { texture: "#casing", uv: [0, 0, 16, 16] } }
+			}]
+		},
+		shaftModel: {
+			textures: { axis: "create:block/axis" },
+			elements: [{
+				from: [6, 0, 6], to: [10, 16, 10],
+				faces: { north: { texture: "#axis", uv: [6, 0, 10, 16] } }
+			}]
+		}
+	});
+	const model = geometry["minecraft:geometry"][0];
+	assert.equal(model.description.texture_width, 512);
+	assert.deepEqual(model.bones.map(bone => bone.name), ["kinetic_visual_root", "encased_shaft_casing", "kinetic_visual_rotor"]);
+	assert.equal(model.bones[1].parent, "kinetic_visual_root");
+	assert.equal(model.bones[2].parent, "kinetic_visual_root");
+	assert.equal(model.bones[1].cubes[0].uv.north.uv[0], 224, "brass casing occupies its own atlas tile");
+	assert.equal(model.bones[2].cubes[0].uv.north.uv[0], 12, "shaft retains the Java axis UV");
+});
+
+test("Encased Cogwheel conversion keeps four fixed casing states around one rotating cog and two optional shafts", () => {
+	const cube = texture => ({
+		from: [6, 6, 6], to: [10, 10, 10],
+		faces: { north: { texture, uv: [0, 0, 4, 4] } }
+	});
+	const casing = { textures: { casing: "create:block/andesite_casing" }, elements: [cube("#casing")] };
+	const converted = convertEncasedCogwheelVisual({
+		identifier: "geometry.createbedrock.encased_cog_fixture",
+		casingModels: { none: casing, top: casing, bottom: casing, top_bottom: casing },
+		cogModel: { textures: { cog: "create:block/cogwheel" }, elements: [cube("#cog")] },
+		shaftModel: { textures: { axis: "create:block/axis" }, elements: [cube("#axis")] },
+		itemModel: { textures: { cog: "create:block/cogwheel" }, elements: [cube("#cog")] }
+	});
+	const visual = converted.visual["minecraft:geometry"][0];
+	assert.equal(visual.description.texture_width, 512);
+	assert.deepEqual(visual.bones.slice(0, 6).map(bone => bone.name), [
+		"kinetic_visual_root",
+		"encased_cogwheel_casing_none",
+		"encased_cogwheel_casing_top",
+		"encased_cogwheel_casing_bottom",
+		"encased_cogwheel_casing_top_bottom",
+		"kinetic_visual_rotor"
+	]);
+	assert.equal(visual.bones.find(bone => bone.name === "encased_cogwheel_top_shaft").parent, "encased_cogwheel_top_orientation");
+	assert.equal(converted.item["minecraft:geometry"][0].description.identifier, "geometry.createbedrock.encased_cog_fixture_item");
+});
+
+test("Metal Girder Encased Shaft conversion keeps one fixed Java beam around one rotating shaft", () => {
+	const cube = texture => ({
+		from: [4, 4, 4], to: [12, 12, 12],
+		faces: { north: { texture, uv: [0, 0, 8, 8] } }
+	});
+	const girder = { textures: { girder: "create:block/girder" }, elements: [cube("#girder")] };
+	const shaft = { textures: { axis: "create:block/axis" }, elements: [cube("#axis")] };
+	const converted = convertGirderEncasedShaftVisual({
+		identifier: "geometry.createbedrock.girder_fixture",
+		casingModel: girder,
+		topModel: girder,
+		bottomModel: girder,
+		shaftModel: shaft
+	});
+	const visual = converted.visual["minecraft:geometry"][0];
+	assert.equal(visual.description.texture_width, 512);
+	assert.deepEqual(visual.bones.map(bone => bone.name), [
+		"girder_visual_root", "girder_visual_casing", "girder_visual_top_brace",
+		"girder_visual_bottom_brace", "girder_visual_shaft_orientation", "kinetic_visual_rotor"
+	]);
+	assert.deepEqual(visual.bones[4].rotation, [90, 0, 0]);
+	assert.equal(visual.bones[5].parent, "girder_visual_shaft_orientation");
+	assert.equal(converted.item["minecraft:geometry"][0].description.identifier, "geometry.createbedrock.girder_fixture_item");
+});
+
+test("controlled transmission conversion keeps two Java casing states and six independently selectable half-shafts", () => {
+	const element = texture => ({
+		from: [6, 6, 8], to: [10, 10, 16],
+		faces: { south: { texture, uv: [6, 6, 10, 10] } }
+	});
+	const converted = convertControlledTransmissionVisual({
+		identifier: "geometry.createbedrock.clutch_visual",
+		casingOffModel: { textures: { casing: "create:block/clutch_off" }, elements: [element("#casing")] },
+		casingOnModel: { textures: { casing: "create:block/clutch_on" }, elements: [element("#casing")] },
+		itemModel: { textures: { casing: "create:block/clutch_off" }, elements: [element("#casing")] },
+		shaftModel: { textures: { axis: "create:block/axis_top" }, elements: [element("#axis")] }
+	});
+	const visual = converted.visual["minecraft:geometry"][0];
+	assert.equal(visual.description.texture_width, 672);
+	assert.equal(visual.bones.find(bone => bone.name === "controlled_transmission_casing_off").cubes[0].uv.south.uv[0], 128 + 12);
+	for (const side of ["down", "up", "north", "south", "west", "east"])
+		assert.equal(visual.bones.find(bone => bone.name === `controlled_transmission_${side}_shaft`).parent, `controlled_transmission_${side}_orientation`);
+	assert.equal(converted.item["minecraft:geometry"][0].description.identifier, "geometry.createbedrock.clutch_item");
 });
 
 test("Crushing Wheel Controller retains Java's invisible internal render contract", () => {
 	const geometry = convertCrushingWheelControllerProxy("geometry.createbedrock.crushing_wheel_controller");
-	const definition = geometry["minecraft:geometry"][0];
-	assert.equal(definition.description.identifier, "geometry.createbedrock.crushing_wheel_controller");
-	assert.equal(definition.bones[0].cubes, undefined);
+	const [anchor] = geometry["minecraft:geometry"][0].bones[0].cubes;
+	assert.deepEqual(anchor.size, [.02, .02, .02], "non-empty subpixel anchor avoids Bedrock's empty bounds error");
 });
 
-test("Crushing Wheel visual uses a Creative-Motor-style root with a solid disc and rim-only teeth", () => {
-	const geometry = convertCrushingWheelVisual({
-		identifier: "geometry.createbedrock.crushing_wheel_visual",
-		source: "v 0 0 0\nv 1 0 0\nf 1 2 1\nusemtl plates\n"
-	});
-	const definition = geometry["minecraft:geometry"][0];
-	const cubes = definition.bones.flatMap(bone => bone.cubes ?? []);
-	assert.equal(definition.description.texture_width, 160);
-	assert.equal(definition.bones[0].name, "crushing_wheel_orientation");
-	assert.equal(definition.bones[1].name, "crushing_wheel");
-	assert.equal(definition.bones[1].parent, "crushing_wheel_orientation");
-	assert.equal(definition.bones.filter(bone => bone.parent === "crushing_wheel").length, 4);
-	assert.equal(cubes.length, 29);
-	assert(cubes.some(cube => cube.origin[2] === -17.125216), "dynamic wheel must retain Java's 2.140625-block footprint");
-	assert.equal(cubes.filter(cube => cube.rotation?.[1] !== undefined).length, 16);
-	assert.equal(cubes.filter(cube => cube.uv.north.uv[0] === 0).length, 16);
-	assert.equal(cubes.filter(cube => cube.uv.north.uv[0] === 32).length, 11);
-	assert.deepEqual(Object.values(cubes[0].uv)[0].material_instance, "default");
-	assert(cubes.some(cube => Object.values(cube.uv)[0].uv[0] === 32), "insert faces must use the atlas second tile");
-	assert(cubes.some(cube => Object.values(cube.uv)[0].uv[0] === 64), "axis faces must use the atlas third tile");
-	assert(cubes.some(cube => Object.values(cube.uv).some(face => face.uv[0] === 96)), "axle caps must use the axis end-grain tile");
-	assert(cubes.some(cube => Object.values(cube.uv)[0].uv[0] === 128), "wood core must use Java's spruce-log end-grain tile");
-});
-
-test("Crushing Wheel production visual keeps a symmetric tooth skeleton and maps the insert texture once", async () => {
+test("Crushing Wheel production conversion retains one assembly, original UVs and both wheel faces", async () => {
 	const source = await readFile(resolve(projectRoot, "src/main/resources/assets/create/models/block/crushing_wheel/crushing_wheel.obj"), "utf8");
-	const geometry = convertCrushingWheelVisual({
-		identifier: "geometry.createbedrock.crushing_wheel_visual",
-		source
-	});
-	const bones = geometry["minecraft:geometry"][0].bones;
-	const cubes = bones.flatMap(bone => bone.cubes ?? []);
-	const materialOffset = cube => Object.values(cube.uv)[0].uv[0];
-	const toothBones = bones.filter(bone => /^crushing_wheel_tooth_\d+$/.test(bone.name));
-	const teeth = toothBones.flatMap(bone => bone.cubes ?? []);
-	const insert = cubes.filter(cube => materialOffset(cube) === 32);
-	assert.equal(cubes.length, 29);
-	assert.equal(teeth.length, 16);
-	assert.equal(new Set(teeth.map(cube => cube.size.join(":"))).size, 1, "every tooth must retain the same dimensions");
-	assert.equal(new Set(toothBones.map(bone => bone.rotation[1])).size, 16, "teeth must be evenly distributed around the wheel");
-	assert.equal(new Set(teeth.map(cube => cube.rotation[1])).size, 1, "every tooth must use the same diagonal sweep");
-	assert.equal(insert.length, 11);
-	assert(new Set(insert.map(cube => cube.uv.up.uv.join(":"))).size > 1, "insert bands must share one texture space instead of repeating the wooden centre");
-	assert(insert.some(cube => cube.uv.up.uv_size[0] < 32 || cube.uv.up.uv_size[1] < 32), "insert edges must receive texture slices rather than repeat the full tile");
-	assert.equal(cubes.filter(cube => materialOffset(cube) === 128).length, 1, "wood texture belongs only to the central hub cube");
-	assert(cubes.some(cube => cube.origin[2] === -17.125216), "dynamic wheel must retain Java's 2.140625-block footprint");
+	const visual = convertCrushingWheelVisual({ identifier: "geometry.test", source })["minecraft:geometry"][0];
+	assert.deepEqual(visual.bones.map(b => b.name), ["crushing_wheel_orientation", "crushing_wheel"]);
+	assert.equal(visual.description.texture_width, 2560);
+	const cubes = visual.bones[1].cubes;
+	assert.equal(cubes.length, 45, "two continuous caps replace hundreds of narrow strips");
+	assert(cubes.every(c => c.size.every(n => n > 0)), "no zero-thickness carriers");
+	const plateFaces = cubes.filter(c => Object.values(c.uv).every(f => Math.min(f.uv[0], f.uv[0] + f.uv_size[0]) >= 0 && Math.max(f.uv[0], f.uv[0] + f.uv_size[0]) <= 512));
+	assert.equal(plateFaces.length, 32, "original outer tooth walls are retained without the 0.016px ribbons");
+	assert(plateFaces.every(c => Object.keys(c.uv).length === 1), "one outward face, no coincident north/south pair");
+	const inserts = cubes.filter(c => c.uv.up?.uv[0] >= 512 && c.uv.up?.uv[0] < 1024);
+	assert.equal(inserts.length, 1);
+	assert.deepEqual(inserts[0].uv.down, { material_instance: "default", uv: [512, 512], uv_size: [512, -256] });
+	assert.equal(Object.keys(inserts[0].uv).length, 2, "alpha-cutout cap must not draw a square outer wall");
+	assert.equal(JSON.stringify(visual).includes("poly_mesh"), false);
 });
 
 test("Creative Motor keeps its casing static and converts Java's protruding front shaft exactly", () => {

@@ -1,63 +1,72 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-
 import { CrushingWheelMachine } from "../behavior_pack/scripts/processing/crushing-wheel-machine.js";
 
-test("CrushingWheelMachine pauses without kinetic speed and preserves bonus outputs", () => {
-	const wheel = new CrushingWheelMachine([{
-		id: "create:crushing/amethyst",
-		input: { typeId: "minecraft:amethyst_block", count: 1 },
-		processingTicks: 2,
-		outputs: [
-			{ typeId: "minecraft:amethyst_shard", count: 3, chance: 1 },
-			{ typeId: "minecraft:amethyst_shard", count: 1, chance: 0.5 }
-		]
-	}]);
-	assert.equal(wheel.tryInsert({ typeId: "minecraft:amethyst_block", count: 1 }, { random: () => 0.4 }).recipeId, "create:crushing/amethyst");
-	assert.equal(wheel.tick(0), undefined);
-	assert.equal(wheel.tick(16).completed, false);
-	assert.deepEqual(wheel.tick(16).outputs, [
-		{ typeId: "minecraft:amethyst_shard", count: 3, chance: 1 },
-		{ typeId: "minecraft:amethyst_shard", count: 1, chance: 0.5 }
-	]);
+const recipes=[{id:"create:crushing/test",input:{typeId:"minecraft:amethyst_block",count:1},processingTicks:150,
+	outputs:[{typeId:"minecraft:amethyst_shard",count:3,chance:1},{typeId:"minecraft:amethyst_shard",count:1,chance:.5}]}];
+
+function javaTicks(count,rpm) {
+	let remaining=150,applied=false,ticks=0;
+	do {
+		remaining-=Math.max(.25,Math.min(20,Math.abs(rpm)/50*4/(applied?1:Math.log2(count))));
+		ticks++;
+		if(remaining<20&&!applied){applied=true;continue;}
+		if(remaining<=0)return ticks;
+	}while(ticks<10000);
+	throw Error("Java timing fixture did not finish");
+}
+
+test("whole stacks use Java's logarithmic duration and independent recipe rolls",()=>{
+	for(const count of [1,2,16,64])for(const rpm of [1,16,64,256,-64]){
+		const machine=new CrushingWheelMachine(recipes);
+		const started=machine.tryInsert({typeId:"minecraft:amethyst_block",count},{random:()=>.4});
+		assert.equal(started.consumed.count,count);
+		assert.equal(machine.tick(0),undefined);
+		let ticks=0,result;
+		do {result=machine.tick(rpm);ticks++;} while(!result?.completed&&ticks<10000);
+		assert.equal(ticks,javaTicks(count,rpm));
+		assert.equal(result.outputs.reduce((sum,s)=>sum+s.count,0),count*4);
+	}
 });
 
-test("CrushingWheelMachine resumes a captured in-progress batch at a re-keyed assembly location", () => {
-	const recipes = [{
-		id: "create:crushing/copper",
-		input: { typeId: "minecraft:copper_ore", count: 1 },
-		outputs: [{ typeId: "minecraft:raw_copper", count: 2, chance: 1 }],
-		processingTicks: 3
-	}];
-	const source = new CrushingWheelMachine(recipes, { id: "crushing-wheel:source" });
-	assert.deepEqual(source.insertInput({ typeId: "minecraft:copper_ore", count: 1 }).accepted, { typeId: "minecraft:copper_ore", count: 1 });
-	assert.equal(source.tick(16).started, true);
-	assert.equal(source.tick(16).completed, false);
-	const moved = new CrushingWheelMachine(recipes, { id: "crushing-wheel:target" });
-	moved.restore(source.snapshot());
-	assert.equal(moved.tick(16).completed, false);
-	assert.deepEqual(moved.tick(16).outputs, [{ typeId: "minecraft:raw_copper", count: 2, chance: 1 }]);
+test("a saved batch resumes with its original chance decisions and recipe application phase",()=>{
+	const original=new CrushingWheelMachine(recipes,{id:"old"});
+	original.tryInsert({typeId:"minecraft:amethyst_block",count:16},{random:()=>.9});
+	for(let i=0;i<13;i++)original.tick(64);
+	const restored=new CrushingWheelMachine(recipes,{id:"new"});
+	restored.restore(original.snapshot());
+	assert.deepEqual(restored.inspect().processor,original.inspect().processor);
+	let a,b;
+	do {a=original.tick(64);b=restored.tick(64);assert.deepEqual(a,b);}while(!a?.completed);
+	assert.equal(a.outputs.reduce((sum,s)=>sum+s.count,0),48);
 });
 
-test("CrushingWheelMachine exposes recipe-filtered managed input and output automation ports", () => {
-	const machine = new CrushingWheelMachine([{
-		id: "create:crushing/iron",
-		input: { typeId: "minecraft:iron_ore", count: 1 },
-		outputs: [{ typeId: "minecraft:raw_iron", count: 1, chance: 1 }],
-		processingTicks: 1
-	}], { id: "crushing-wheel:automation" });
-	assert.equal(machine.inputPort.transactionStorage, "managed");
-	assert.equal(machine.outputPort.transactionStorage, "managed");
-	assert.deepEqual(machine.inputPort.insert({ count: 1, typeId: "minecraft:dirt" }), {
-		accepted: undefined,
-		remainder: { count: 1, typeId: "minecraft:dirt" }
-	});
-	assert.deepEqual(machine.inputPort.insert({ count: 1, typeId: "minecraft:iron_ore" }).accepted, {
-		count: 1,
-		typeId: "minecraft:iron_ore"
-	});
-	assert.equal(machine.tick(16).started, true);
-	assert.equal(machine.tick(16).completed, true);
-	assert.deepEqual(machine.tick(16).delivered, { count: 1, typeId: "minecraft:raw_iron" });
-	assert.deepEqual(machine.outputPort.extract(machine.outputPort.reserve()), { count: 1, typeId: "minecraft:raw_iron" });
+test("unprocessable items are destroyed as in Java; stopped wheels do not advance or deliver",()=>{
+	const machine=new CrushingWheelMachine(recipes);
+	assert.equal(machine.inputPort.insert({count:8,typeId:"minecraft:dirt"}).accepted.count,8);
+	assert.equal(machine.tick(16).started,true);
+	const paused=machine.snapshot();
+	assert.equal(machine.tick(0),undefined);
+	assert.deepEqual(machine.snapshot(),paused);
+	let result;
+	for(let i=0;i<500&&!result?.completed;i++)result=machine.tick(16);
+	assert.deepEqual(result.outputs,[]);
+	assert.equal(machine.hasContents(),false);
+});
+
+test("buffered recipe output can be transferred through managed ports without duplicating inputs",()=>{
+	const machine=new CrushingWheelMachine(recipes);
+	machine.insertInput({count:2,typeId:"minecraft:amethyst_block"});
+	assert.equal(machine.tick(256).started,true);
+	assert.equal(machine.inspect().input.slots.filter(Boolean).length,0);
+	let result;
+	for(let i=0;i<100&&!result?.completed;i++)result=machine.tick(256);
+	const expected=result.outputs.reduce((sum,s)=>sum+s.count,0);
+	let received=0;
+	while(machine.hasContents()){
+		machine.tick(256);
+		let stack;
+		while((stack=machine.extractOutput()))received+=stack.count;
+	}
+	assert.equal(received,expected);
 });

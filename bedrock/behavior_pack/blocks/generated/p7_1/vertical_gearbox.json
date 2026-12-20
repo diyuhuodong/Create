@@ -13,6 +13,12 @@
             "minecraft:cardinal_direction"
           ]
         }
+      },
+      "properties": {
+        "createbedrock:kinetic_visual": [
+          0,
+          1
+        ]
       }
     },
     "components": {
@@ -25,30 +31,79 @@
       "minecraft:geometry": "geometry.createbedrock.gearbox",
       "minecraft:item_visual": {
         "geometry": {
-          "identifier": "geometry.createbedrock.gearbox"
+          "identifier": "geometry.createbedrock.vertical_gearbox_item"
         },
         "material_instances": {
-          "all": {
-            "texture": "createbedrock_p7_1_vertical_gearbox",
+          "andesite_casing": {
+            "texture": "createbedrock_andesite_casing",
+            "render_method": "opaque"
+          },
+          "gearbox": {
+            "texture": "createbedrock_gearbox",
+            "render_method": "opaque"
+          },
+          "axis": {
+            "texture": "createbedrock_axis",
+            "render_method": "opaque"
+          },
+          "axis_top": {
+            "texture": "createbedrock_axis_top",
             "render_method": "opaque"
           },
           "*": {
-            "texture": "createbedrock_p7_1_vertical_gearbox",
+            "texture": "createbedrock_gearbox",
             "render_method": "opaque"
           }
         }
       },
       "minecraft:loot": "loot_tables/blocks/generated/p7_1/vertical_gearbox.json",
       "minecraft:material_instances": {
-        "all": {
-          "texture": "createbedrock_p7_1_vertical_gearbox",
+        "andesite_casing": {
+          "texture": "createbedrock_andesite_casing",
+          "render_method": "opaque"
+        },
+        "gearbox": {
+          "texture": "createbedrock_gearbox",
           "render_method": "opaque"
         },
         "*": {
-          "texture": "createbedrock_p7_1_vertical_gearbox",
+          "texture": "createbedrock_gearbox",
           "render_method": "opaque"
         }
+      },
+      "createbedrock:vertical_gearbox_placement": {}
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'north' || query.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              90
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'east' || query.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              90,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('createbedrock:kinetic_visual') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.createbedrock.kinetic_visual_anchor"
+        }
       }
-    }
+    ]
   }
 }

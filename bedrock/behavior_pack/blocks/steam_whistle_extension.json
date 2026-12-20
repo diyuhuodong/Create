@@ -1,7 +1,7 @@
 {
   "format_version": "1.26.0",
   "minecraft:block": {
-    "description": { "identifier": "createbedrock:steam_whistle_extension", "menu_category": { "category": "construction", "group": "itemGroup.name.misc" }, "properties": { "createbedrock:size": [0, 1, 2], "createbedrock:extension_shape": [0, 1, 2] } },
+    "description": { "identifier": "createbedrock:steam_whistle_extension", "menu_category": {"category":"none","is_hidden_in_commands":false}, "properties": { "createbedrock:size": [0, 1, 2], "createbedrock:extension_shape": [0, 1, 2] } },
     "components": {
       "minecraft:destructible_by_explosion": { "explosion_resistance": 6 }, "minecraft:destructible_by_mining": { "seconds_to_destroy": 2 },
       "minecraft:geometry": "geometry.createbedrock.steam_whistle_extension_medium", "minecraft:collision_box": { "origin": [-4, 0, -4], "size": [8, 16, 8] }, "minecraft:selection_box": { "origin": [-4, 0, -4], "size": [8, 16, 8] },

@@ -8,6 +8,8 @@
       "is_summonable": true,
       "properties": {
         "createbedrock:face": { "type": "int", "range": [0, 5], "default": 3, "client_sync": true },
+        "createbedrock:panel_roll": { "type": "int", "range": [-180, 180], "default": 0, "client_sync": true },
+        "createbedrock:highlighted": { "type": "bool", "default": false, "client_sync": true },
         "createbedrock:digit_hundreds": { "type": "int", "range": [-1, 9], "default": -1, "client_sync": true },
         "createbedrock:digit_tens": { "type": "int", "range": [-1, 9], "default": -1, "client_sync": true },
         "createbedrock:digit_ones": { "type": "int", "range": [0, 9], "default": 0, "client_sync": true },

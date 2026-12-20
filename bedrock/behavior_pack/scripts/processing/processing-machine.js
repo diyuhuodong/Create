@@ -35,14 +35,14 @@ export class ProcessingMachine {
 	#pendingOutputs = [];
 	#processor;
 
-	constructor(recipes, { id = "processing-machine", inputSlots = 1, outputSlots = 4 } = {}) {
+	constructor(recipes, { id = "processing-machine", inputSlots = 1, outputSlots = 4, processWholeStack = false, discardUnprocessable = false } = {}) {
 		if (typeof id !== "string" || id.length === 0)
 			throw new TypeError("Processing machines require stable identifiers");
 		this.#id = id;
 		this.#input = new ItemPort({ id: `${id}:input`, size: inputSlots });
 		this.#output = new ItemPort({ id: `${id}:output`, size: outputSlots });
 		this.#inputAutomationPort = this.#createInputAutomationPort();
-		this.#processor = new MachineProcessor(recipes);
+		this.#processor = new MachineProcessor(recipes, { processWholeStack, discardUnprocessable });
 	}
 
 	extractOutput(options) {

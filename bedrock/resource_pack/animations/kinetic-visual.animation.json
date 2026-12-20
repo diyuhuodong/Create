@@ -5,19 +5,59 @@
       "animation_length": 1,
       "loop": true,
       "bones": {
-        "java_model": {
-          "rotation": [
-            "query.property('createbedrock:axis') == 2 ? 90 : 0",
-            "query.anim_time * query.property('createbedrock:rpm') * 6",
-            "query.property('createbedrock:axis') == 0 ? 90 : 0"
-          ]
+		"kinetic_visual_root": {
+		  "rotation": ["variable.root_x", 0, "variable.root_z"]
+		},
+		"kinetic_visual_rotor": {
+		  "rotation": [0, "-variable.rotation_angle", 0]
+        }
+      }
+    },
+    "animation.createbedrock.encased_cogwheel_visual": {
+      "animation_length": 1,
+      "loop": true,
+      "bones": {
+		"kinetic_visual_root": {
+		  "rotation": ["variable.root_x", 0, "variable.root_z"]
+		},
+		"kinetic_visual_rotor": {
+		  "rotation": [0, "-variable.rotation_angle", 0]
+		},
+		"encased_cogwheel_casing_none": {
+		  "scale": "variable.top_shaft == 0 && variable.bottom_shaft == 0 ? 1 : 0"
+		},
+		"encased_cogwheel_casing_top": {
+		  "scale": "variable.top_shaft != 0 && variable.bottom_shaft == 0 ? 1 : 0"
+		},
+		"encased_cogwheel_casing_bottom": {
+		  "scale": "variable.top_shaft == 0 && variable.bottom_shaft != 0 ? 1 : 0"
+		},
+		"encased_cogwheel_casing_top_bottom": {
+		  "scale": "variable.top_shaft != 0 && variable.bottom_shaft != 0 ? 1 : 0"
+		},
+		"encased_cogwheel_top_orientation": {
+		  "scale": "variable.top_shaft != 0 ? 1 : 0"
+		},
+		"encased_cogwheel_bottom_orientation": {
+		  "scale": "variable.bottom_shaft != 0 ? 1 : 0"
+		}
+      }
+    },
+    "animation.createbedrock.girder_encased_shaft_visual": {
+      "animation_length": 1,
+      "loop": true,
+      "bones": {
+        "girder_visual_root": {
+          "rotation": [0, "variable.root_y", 0]
         },
-        "crushing_wheel": {
-          "rotation": [
-            "query.property('createbedrock:axis') == 2 ? 90 : 0",
-            "query.anim_time * query.property('createbedrock:rpm') * 6",
-            "query.property('createbedrock:axis') == 0 ? 90 : 0"
-          ]
+        "kinetic_visual_rotor": {
+          "rotation": [0, "-variable.rotation_angle", 0]
+        },
+        "girder_visual_top_brace": {
+          "scale": "variable.top_brace != 0 ? 1 : 0"
+        },
+        "girder_visual_bottom_brace": {
+          "scale": "variable.bottom_brace != 0 ? 1 : 0"
         }
       }
     },
@@ -29,7 +69,7 @@
           "rotation": ["variable.root_x", 0, "variable.root_z"]
         },
         "crushing_wheel": {
-          "rotation": [0, "variable.rotation_angle", 0]
+          "rotation": [0, "-variable.rotation_angle", 0]
         }
       }
     },
@@ -44,7 +84,160 @@
           "rotation": [0, 0, "variable.rotation_angle"]
         },
         "motor_shaft_vertical": {
-          "rotation": [0, "variable.rotation_angle", 0]
+          "rotation": [0, "-variable.rotation_angle", 0]
+        }
+      }
+    },
+    "animation.createbedrock.speed_controller_visual": {
+      "animation_length": 1,
+      "loop": true,
+      "bones": {
+        "controller_root": { "rotation": [0, "variable.root_y", 0] },
+        "controller_shaft": { "rotation": [0, "-variable.rotation_angle", 0] },
+        "controller_bracket": { "rotation": [0, "variable.bracket_y", 0], "scale": "variable.bracket != 0 ? 1 : 0" }
+      }
+    },
+    "animation.createbedrock.gearbox_visual": {
+      "animation_length": 1,
+      "loop": true,
+      "bones": {
+        "gearbox_down_shaft": { "rotation": [0, 0, "-variable.angle_down"] },
+        "gearbox_up_shaft": { "rotation": [0, 0, "variable.angle_up"] },
+        "gearbox_north_shaft": { "rotation": [0, 0, "-variable.angle_north"] },
+        "gearbox_south_shaft": { "rotation": [0, 0, "variable.angle_south"] },
+        "gearbox_west_shaft": { "rotation": [0, 0, "-variable.angle_west"] },
+        "gearbox_east_shaft": { "rotation": [0, 0, "variable.angle_east"] }
+      }
+    },
+    "animation.createbedrock.controlled_transmission_visual": {
+      "animation_length": 1,
+      "loop": true,
+      "bones": {
+        "controlled_transmission_casing_off": {
+          "rotation": ["variable.casing_x", "variable.casing_y", 0],
+          "scale": "variable.powered == 0 ? 1 : 0"
+        },
+        "controlled_transmission_casing_on": {
+          "rotation": ["variable.casing_x", "variable.casing_y", 0],
+          "scale": "variable.powered != 0 ? 1 : 0"
+        },
+        "controlled_transmission_down_orientation": { "scale": "variable.axis == 1 ? 1 : 0" },
+        "sequence_casing_0": { "rotation": ["variable.casing_x", "variable.casing_y", 0], "scale": "variable.sequence_stage == 0 ? 1 : 0" },
+        "sequence_casing_1": { "rotation": ["variable.casing_x", "variable.casing_y", 0], "scale": "variable.sequence_stage == 1 ? 1 : 0" },
+        "sequence_casing_2": { "rotation": ["variable.casing_x", "variable.casing_y", 0], "scale": "variable.sequence_stage == 2 ? 1 : 0" },
+        "sequence_casing_3": { "rotation": ["variable.casing_x", "variable.casing_y", 0], "scale": "variable.sequence_stage == 3 ? 1 : 0" },
+        "sequence_casing_4": { "rotation": ["variable.casing_x", "variable.casing_y", 0], "scale": "variable.sequence_stage == 4 ? 1 : 0" },
+        "sequence_casing_5": { "rotation": ["variable.casing_x", "variable.casing_y", 0], "scale": "variable.sequence_stage == 5 ? 1 : 0" },
+        "controlled_transmission_up_orientation": { "scale": "variable.axis == 1 ? 1 : 0" },
+        "controlled_transmission_north_orientation": { "scale": "variable.axis == 2 ? 1 : 0" },
+        "controlled_transmission_south_orientation": { "scale": "variable.axis == 2 ? 1 : 0" },
+        "controlled_transmission_west_orientation": { "scale": "variable.axis == 0 ? 1 : 0" },
+        "controlled_transmission_east_orientation": { "scale": "variable.axis == 0 ? 1 : 0" },
+        "controlled_transmission_down_shaft": { "rotation": [0, 0, "-variable.angle_negative"] },
+        "controlled_transmission_up_shaft": { "rotation": [0, 0, "variable.angle_positive"] },
+        "controlled_transmission_north_shaft": { "rotation": [0, 0, "-variable.angle_negative"] },
+        "controlled_transmission_south_shaft": { "rotation": [0, 0, "variable.angle_positive"] },
+        "controlled_transmission_west_shaft": { "rotation": [0, 0, "-variable.angle_negative"] },
+        "controlled_transmission_east_shaft": { "rotation": [0, 0, "variable.angle_positive"] }
+      }
+    },
+    "animation.createbedrock.chain_drive_visual": {
+      "animation_length": 1,
+      "loop": true,
+      "bones": {
+        "chain_drive_shaft_orientation": {
+          "rotation": [
+            "variable.root_x",
+            0,
+            "variable.root_z"
+          ]
+        },
+        "chain_drive_shaft": {
+          "rotation": [
+            0,
+            "-variable.rotation_angle",
+            0
+          ]
+        },
+        "chain_drive_single_off": {
+          "rotation": [
+            "variable.casing_x",
+            "variable.casing_y",
+            0
+          ],
+          "scale": "variable.chain_part == 0 && variable.powered == 0 ? 1 : 0"
+        },
+        "chain_drive_single_on": {
+          "rotation": [
+            "variable.casing_x",
+            "variable.casing_y",
+            0
+          ],
+          "scale": "variable.chain_part == 0 && variable.powered != 0 ? 1 : 0"
+        },
+        "chain_drive_end_vertical_off": {
+          "rotation": [
+            "variable.casing_x",
+            "variable.casing_y",
+            0
+          ],
+          "scale": "(variable.chain_part == 1 || variable.chain_part == 3) && variable.axis == 1 && variable.powered == 0 ? 1 : 0"
+        },
+        "chain_drive_end_vertical_on": {
+          "rotation": [
+            "variable.casing_x",
+            "variable.casing_y",
+            0
+          ],
+          "scale": "(variable.chain_part == 1 || variable.chain_part == 3) && variable.axis == 1 && variable.powered != 0 ? 1 : 0"
+        },
+        "chain_drive_end_horizontal_off": {
+          "rotation": [
+            "variable.casing_x",
+            "variable.casing_y",
+            0
+          ],
+          "scale": "(variable.chain_part == 1 || variable.chain_part == 3) && variable.axis != 1 && variable.powered == 0 ? 1 : 0"
+        },
+        "chain_drive_end_horizontal_on": {
+          "rotation": [
+            "variable.casing_x",
+            "variable.casing_y",
+            0
+          ],
+          "scale": "(variable.chain_part == 1 || variable.chain_part == 3) && variable.axis != 1 && variable.powered != 0 ? 1 : 0"
+        },
+        "chain_drive_middle_vertical_off": {
+          "rotation": [
+            "variable.casing_x",
+            "variable.casing_y",
+            0
+          ],
+          "scale": "variable.chain_part == 2 && variable.axis == 1 && variable.powered == 0 ? 1 : 0"
+        },
+        "chain_drive_middle_vertical_on": {
+          "rotation": [
+            "variable.casing_x",
+            "variable.casing_y",
+            0
+          ],
+          "scale": "variable.chain_part == 2 && variable.axis == 1 && variable.powered != 0 ? 1 : 0"
+        },
+        "chain_drive_middle_horizontal_off": {
+          "rotation": [
+            "variable.casing_x",
+            "variable.casing_y",
+            0
+          ],
+          "scale": "variable.chain_part == 2 && variable.axis != 1 && variable.powered == 0 ? 1 : 0"
+        },
+        "chain_drive_middle_horizontal_on": {
+          "rotation": [
+            "variable.casing_x",
+            "variable.casing_y",
+            0
+          ],
+          "scale": "variable.chain_part == 2 && variable.axis != 1 && variable.powered != 0 ? 1 : 0"
         }
       }
     }

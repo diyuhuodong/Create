@@ -1,0 +1,41 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "createbedrock:gearbox_visual",
+      "geometry": {
+        "x": "geometry.createbedrock.gearbox_visual_x",
+        "y": "geometry.createbedrock.gearbox_visual_y",
+        "z": "geometry.createbedrock.gearbox_visual_z"
+      },
+      "materials": { "default": "entity_alphatest" },
+      "textures": { "default": "textures/createbedrock/kinetics/kinetic_component_atlas" },
+      "render_controllers": ["controller.render.createbedrock.gearbox"],
+      "animations": {
+        "gearbox_visual": "animation.createbedrock.gearbox_visual",
+        "gearbox_visual_controller": "controller.animation.createbedrock.gearbox_visual"
+      },
+      "scripts": {
+        "pre_animation": [
+          "variable.axis = query.property('createbedrock:axis');",
+          "variable.rpm_down = query.property('createbedrock:rpm_down');",
+          "variable.rpm_up = query.property('createbedrock:rpm_up');",
+          "variable.rpm_north = query.property('createbedrock:rpm_north');",
+          "variable.rpm_south = query.property('createbedrock:rpm_south');",
+          "variable.rpm_west = query.property('createbedrock:rpm_west');",
+          "variable.rpm_east = query.property('createbedrock:rpm_east');",
+          "variable.phase_x = query.property('createbedrock:phase_x');",
+          "variable.phase_y = query.property('createbedrock:phase_y');",
+          "variable.phase_z = query.property('createbedrock:phase_z');",
+          "variable.angle_down = variable.rpm_down == 0 ? variable.phase_y : (math.mod(query.time_stamp, 1200 / math.abs(variable.rpm_down)) + query.frame_alpha) * variable.rpm_down * 0.3 + variable.phase_y;",
+          "variable.angle_up = variable.rpm_up == 0 ? variable.phase_y : (math.mod(query.time_stamp, 1200 / math.abs(variable.rpm_up)) + query.frame_alpha) * variable.rpm_up * 0.3 + variable.phase_y;",
+          "variable.angle_north = variable.rpm_north == 0 ? variable.phase_z : (math.mod(query.time_stamp, 1200 / math.abs(variable.rpm_north)) + query.frame_alpha) * variable.rpm_north * 0.3 + variable.phase_z;",
+          "variable.angle_south = variable.rpm_south == 0 ? variable.phase_z : (math.mod(query.time_stamp, 1200 / math.abs(variable.rpm_south)) + query.frame_alpha) * variable.rpm_south * 0.3 + variable.phase_z;",
+          "variable.angle_west = variable.rpm_west == 0 ? variable.phase_x : (math.mod(query.time_stamp, 1200 / math.abs(variable.rpm_west)) + query.frame_alpha) * variable.rpm_west * 0.3 + variable.phase_x;",
+          "variable.angle_east = variable.rpm_east == 0 ? variable.phase_x : (math.mod(query.time_stamp, 1200 / math.abs(variable.rpm_east)) + query.frame_alpha) * variable.rpm_east * 0.3 + variable.phase_x;"
+        ],
+        "animate": ["gearbox_visual_controller"]
+      }
+    }
+  }
+}

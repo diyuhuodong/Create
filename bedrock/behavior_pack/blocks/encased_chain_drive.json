@@ -4,18 +4,29 @@
     "description": {
       "identifier": "createbedrock:encased_chain_drive",
       "menu_category": { "category": "items", "group": "itemGroup.name.misc" },
+	  "properties": {
+		"createbedrock:chain_part": ["none", "start", "middle", "end"],
+	    "createbedrock:chain_connection_axis": ["z", "x", "y"],
+	    "createbedrock:kinetic_visual": [0, 1]
+	  },
       "traits": { "minecraft:placement_direction": { "enabled_states": ["minecraft:facing_direction"] } }
     },
     "components": {
       "minecraft:loot": "loot_tables/blocks/encased_chain_drive.json",
       "minecraft:destructible_by_explosion": { "explosion_resistance": 6 },
       "minecraft:destructible_by_mining": { "seconds_to_destroy": 1 },
-      "minecraft:geometry": "minecraft:geometry.full_block",
+	  "createbedrock:chain_drive_placement": {},
+      "minecraft:geometry": "geometry.createbedrock.encased_chain_drive_item",
       "minecraft:item_visual": {
-        "geometry": { "identifier": "minecraft:geometry.full_block" },
-        "material_instances": { "*": { "texture": "createbedrock_encased_chain_drive", "render_method": "opaque" } }
+        "geometry": { "identifier": "geometry.createbedrock.encased_chain_drive_item" },
+        "material_instances": { "*": { "texture": "createbedrock_chain_drive_atlas", "render_method": "alpha_test" } }
       },
-      "minecraft:material_instances": { "*": { "texture": "createbedrock_encased_chain_drive", "render_method": "opaque" } }
-    }
+      "minecraft:material_instances": { "*": { "texture": "createbedrock_chain_drive_atlas", "render_method": "alpha_test" } }
+    },
+    "permutations": [
+      { "condition": "query.block_state('minecraft:facing_direction') == 0 || query.block_state('minecraft:facing_direction') == 1", "components": { "minecraft:transformation": { "rotation": [90, 0, 0] } } },
+      { "condition": "query.block_state('minecraft:facing_direction') == 4 || query.block_state('minecraft:facing_direction') == 5", "components": { "minecraft:transformation": { "rotation": [0, 90, 0] } } },
+      { "condition": "query.block_state('createbedrock:kinetic_visual') == 1", "components": { "minecraft:geometry": "geometry.createbedrock.kinetic_visual_anchor" } }
+    ]
   }
 }

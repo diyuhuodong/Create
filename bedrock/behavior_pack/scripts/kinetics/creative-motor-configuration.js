@@ -3,10 +3,8 @@ export const CREATIVE_MOTOR_MAX_SPEED = 256;
 export const CREATIVE_MOTOR_MIN_MAGNITUDE = 1;
 export const CREATIVE_MOTOR_MAX_MAGNITUDE = 256;
 
-// Java Create renders the scroll value box in the centre of its active side
-// panels. Those panels are perpendicular to the output axis; a horizontal
-// motor intentionally has no value box on its underside. The 8x8-pixel
-// footprint matches ValueBoxTransform's 0.5-scale hit radius.
+// Legacy UI footprint constants; actual hit testing uses Java's sphere around
+// the recessed, one-pixel-shifted MotorValueBox centre.
 export const CREATIVE_MOTOR_VALUE_BOX_MIN = 4 / 16;
 export const CREATIVE_MOTOR_VALUE_BOX_MAX = 12 / 16;
 
@@ -39,31 +37,29 @@ export function creativeMotorFacingIndex(facingDirection) {
 	return creativeMotorFaceIndex(facingDirection);
 }
 
-function inValueBox(value) {
-	return Number.isFinite(value) && value >= CREATIVE_MOTOR_VALUE_BOX_MIN && value <= CREATIVE_MOTOR_VALUE_BOX_MAX;
+export const CREATIVE_MOTOR_FACINGS = Object.freeze(["down", "up", "north", "south", "west", "east"]);
+export const CREATIVE_MOTOR_NORMALS = Object.freeze([[0,-1,0],[0,1,0],[0,0,-1],[0,0,1],[-1,0,0],[1,0,0]]);
+
+/** IWrenchable: clockwise around the clicked axis, unchanged on the shaft axis. */
+export function rotatedCreativeMotorFacing(facing, clickedFace) {
+	const current = creativeMotorFacingIndex(facing), face = creativeMotorFaceIndex(clickedFace);
+	if (current === undefined || face === undefined) return undefined;
+	const cycles = { x: [1, 2, 0, 3], y: [2, 5, 3, 4], z: [1, 5, 0, 4] };
+	const cycle = cycles[FACE_AXIS[face]], index = cycle.indexOf(current);
+	return CREATIVE_MOTOR_FACINGS[index < 0 ? current : cycle[(index + 1) % 4]];
+}
+
+export function creativeMotorValueBoxCenter(facingDirection, blockFace) {
+	const facing = creativeMotorFacingIndex(facingDirection), side = creativeMotorFaceIndex(blockFace);
+	if (facing === undefined || side === undefined || FACE_AXIS[facing] === FACE_AXIS[side] || (FACE_AXIS[facing] !== "y" && side === 0)) return undefined;
+	return Object.fromEntries(["x", "y", "z"].map((axis, i) => [axis, 0.5 + CREATIVE_MOTOR_NORMALS[side][i] * 4.5 / 16 - CREATIVE_MOTOR_NORMALS[facing][i] / 16]));
 }
 
 /** Whether a hit targets one of Java Create's visible Creative Motor value boxes. */
 export function isCreativeMotorValueBox({ blockFace, faceLocation, facingDirection }) {
-	const faceIndex = creativeMotorFaceIndex(blockFace);
-	const facingIndex = creativeMotorFacingIndex(facingDirection);
-	if (!Number.isInteger(faceIndex) || !Number.isInteger(facingIndex) || !faceLocation)
-		return false;
-	const blockAxis = FACE_AXIS[faceIndex];
-	const facingAxis = FACE_AXIS[facingIndex];
-	if (!blockAxis || !facingAxis || blockAxis === facingAxis)
-		return false;
-	if (facingAxis !== "y" && faceIndex === 0)
-		return false;
-	// Direction is the Bedrock block-facing enum: down/up/north/south/west/east.
-	// Test only the two coordinates that lie in the selected face plane.
-	if (faceIndex === 0 || faceIndex === 1)
-		return inValueBox(faceLocation.x) && inValueBox(faceLocation.z);
-	if (faceIndex === 2 || faceIndex === 3)
-		return inValueBox(faceLocation.x) && inValueBox(faceLocation.y);
-	if (faceIndex === 4 || faceIndex === 5)
-		return inValueBox(faceLocation.z) && inValueBox(faceLocation.y);
-	return false;
+	const center = creativeMotorValueBoxCenter(facingDirection, blockFace);
+	if (!center || ![faceLocation?.x, faceLocation?.y, faceLocation?.z].every(Number.isFinite)) return false;
+	return Math.hypot(faceLocation.x-center.x, faceLocation.y-center.y, faceLocation.z-center.z) < 0.25;
 }
 
 /** Parse the positive magnitude field used by the Bedrock motor editor. */
@@ -110,8 +106,8 @@ export function nudgeCreativeMotorSpeed(speed, delta) {
 		throw new RangeError(`Speed must be between ${CREATIVE_MOTOR_MIN_SPEED} and ${CREATIVE_MOTOR_MAX_SPEED} RPM`);
 	if (![1, 32, -1, -32].includes(delta))
 		throw new TypeError("Creative motor nudges must be ±1 or ±32 RPM");
-	const next = Math.max(CREATIVE_MOTOR_MIN_SPEED, Math.min(CREATIVE_MOTOR_MAX_SPEED, speed + delta));
-	return next === 0 ? (delta > 0 ? 1 : -1) : next;
+	const magnitude = Math.max(1, Math.min(CREATIVE_MOTOR_MAX_SPEED, Math.abs(speed) + delta));
+	return (speed < 0 ? -1 : 1) * magnitude;
 }
 
 /** Parse the exact signed RPM entered in the Bedrock wrench form. */

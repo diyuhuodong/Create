@@ -93,6 +93,18 @@ function materialInstances(texture, renderMethod) {
 	};
 }
 
+function gearboxMaterials({ item = false } = {}) {
+	return {
+		andesite_casing: { texture: "createbedrock_andesite_casing", render_method: "opaque" },
+		gearbox: { texture: "createbedrock_gearbox", render_method: "opaque" },
+		...(item ? {
+			axis: { texture: "createbedrock_axis", render_method: "opaque" },
+			axis_top: { texture: "createbedrock_axis_top", render_method: "opaque" }
+		} : {}),
+		"*": { texture: "createbedrock_gearbox", render_method: "opaque" }
+	};
+}
+
 function signalPermutations(property) {
 	return Array.from({ length: 16 }, (_, signal) => ({
 		condition: `query.block_state('${property}') == ${signal}`,
@@ -113,6 +125,14 @@ function blockDefinition(entry) {
 		"minecraft:loot": `loot_tables/blocks/${GENERATED_ROOT}/${entry.identifier}.json`,
 		"minecraft:material_instances": materialInstances(entry.texture.key, renderMethodFor(family))
 	};
+	if (family === "vertical_gearbox") {
+		components["createbedrock:vertical_gearbox_placement"] = {};
+		components["minecraft:item_visual"] = {
+			geometry: { identifier: "geometry.createbedrock.vertical_gearbox_item" },
+			material_instances: gearboxMaterials({ item: true })
+		};
+		components["minecraft:material_instances"] = gearboxMaterials();
+	}
 	const collision = collisionFor(family);
 	if (collision) {
 		components["minecraft:collision_box"] = collision;
@@ -154,6 +174,21 @@ function blockDefinition(entry) {
 	}
 	if (["stairs", "seat", "window", "vertical_gearbox"].includes(family))
 		description.traits = { ...(description.traits ?? {}), "minecraft:placement_direction": { enabled_states: ["minecraft:cardinal_direction"] } };
+	if (family === "vertical_gearbox") {
+		description.properties = { "createbedrock:kinetic_visual": [0, 1] };
+		permutations.push({
+			condition: "query.block_state('minecraft:cardinal_direction') == 'north' || query.block_state('minecraft:cardinal_direction') == 'south'",
+			components: { "minecraft:transformation": { rotation: [0, 0, 90] } }
+		});
+		permutations.push({
+			condition: "query.block_state('minecraft:cardinal_direction') == 'east' || query.block_state('minecraft:cardinal_direction') == 'west'",
+			components: { "minecraft:transformation": { rotation: [90, 0, 0] } }
+		});
+		permutations.push({
+			condition: "query.block_state('createbedrock:kinetic_visual') == 1",
+			components: { "minecraft:geometry": "geometry.createbedrock.kinetic_visual_anchor" }
+		});
+	}
 	return {
 		format_version: "1.26.0",
 		"minecraft:block": {
@@ -382,13 +417,13 @@ async function initialCatalog({ bedrockRoot, repositoryRoot }) {
 	if (verticalGearbox) {
 		const texture = await modelTextureSource(repositoryRoot, "vertical_gearbox");
 		entries.push({
-			english: english["block.create.vertical_gearbox"] ?? "Vertical Gearbox",
+			english: english["item.create.vertical_gearbox"] ?? english["block.create.vertical_gearbox"] ?? "Vertical Gearbox",
 			family: "vertical_gearbox",
 			identifier: "vertical_gearbox",
 			kind: "block",
 			sourceKey: verticalGearbox.sourceKey,
 			texture: { key: "createbedrock_p7_1_vertical_gearbox", source: texture.source, ...(texture.sourceModel ? { sourceModel: texture.sourceModel } : {}), verified: texture.verified },
-			chinese: chinese["block.create.vertical_gearbox"] ?? "Vertical Gearbox"
+			chinese: chinese["item.create.vertical_gearbox"] ?? chinese["block.create.vertical_gearbox"] ?? "竖直十字齿轮箱"
 		});
 	}
 	entries.sort((left, right) => left.identifier.localeCompare(right.identifier));

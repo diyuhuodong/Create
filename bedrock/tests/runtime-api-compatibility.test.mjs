@@ -140,9 +140,9 @@ test("Bedrock staging uses a safe inventory geometry only for models rejected by
 			}
 		}
 	};
-	assert.equal(normalizeBlockContent(verticalGearbox), true);
-	assert.equal(verticalGearbox["minecraft:block"].components["minecraft:geometry"], "minecraft:geometry.full_block");
-	assert.equal(verticalGearbox["minecraft:block"].components["minecraft:item_visual"].geometry.identifier, "minecraft:geometry.full_block");
+	assert.equal(normalizeBlockContent(verticalGearbox), false);
+	assert.equal(verticalGearbox["minecraft:block"].components["minecraft:geometry"], "geometry.createbedrock.gearbox");
+	assert.equal(verticalGearbox["minecraft:block"].components["minecraft:item_visual"].geometry.identifier, "geometry.createbedrock.gearbox");
 });
 
 test("Bedrock staging uses current state and menu schemas for block and item definitions", () => {

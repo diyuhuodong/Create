@@ -3,7 +3,7 @@
   "minecraft:item": {
     "description": {
       "identifier": "createbedrock:shopping_list",
-      "menu_category": { "category": "items", "group": "itemGroup.name.misc" }
+      "menu_category": { "category": "none", "is_hidden_in_commands": false }
     },
     "components": {
       "minecraft:icon": "createbedrock_shopping_list",

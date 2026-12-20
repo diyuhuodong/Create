@@ -1,7 +1,7 @@
 {
   "format_version": "1.26.0",
   "minecraft:item": {
-    "description": { "identifier": "createbedrock:capacity_upgrade", "menu_category": { "category": "equipment" } },
+    "description": { "identifier": "createbedrock:capacity_upgrade", "menu_category": {"category":"none","is_hidden_in_commands":false} },
     "components": {
       "minecraft:display_name": { "value": "item.createbedrock:capacity_upgrade.name" },
       "minecraft:icon": "createbedrock_capacity_upgrade",

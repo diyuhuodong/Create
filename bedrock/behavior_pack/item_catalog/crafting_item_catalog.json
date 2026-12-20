@@ -1,0 +1,133 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:crafting_items_catalog": {
+    "categories": [
+      {
+        "category_name": "construction",
+        "groups": [
+          {
+            "group_identifier": {
+              "icon": "createbedrock:copper_valve_handle",
+              "name": "createbedrock:creative_valve_handles"
+            },
+            "items": [
+              "createbedrock:copper_valve_handle",
+              "createbedrock:white_valve_handle",
+              "createbedrock:orange_valve_handle",
+              "createbedrock:magenta_valve_handle",
+              "createbedrock:light_blue_valve_handle",
+              "createbedrock:yellow_valve_handle",
+              "createbedrock:lime_valve_handle",
+              "createbedrock:pink_valve_handle",
+              "createbedrock:gray_valve_handle",
+              "createbedrock:light_gray_valve_handle",
+              "createbedrock:cyan_valve_handle",
+              "createbedrock:purple_valve_handle",
+              "createbedrock:blue_valve_handle",
+              "createbedrock:brown_valve_handle",
+              "createbedrock:green_valve_handle",
+              "createbedrock:red_valve_handle",
+              "createbedrock:black_valve_handle"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "createbedrock:red_seat",
+              "name": "createbedrock:creative_seats"
+            },
+            "items": [
+              "createbedrock:red_seat",
+              "createbedrock:white_seat",
+              "createbedrock:orange_seat",
+              "createbedrock:magenta_seat",
+              "createbedrock:light_blue_seat",
+              "createbedrock:yellow_seat",
+              "createbedrock:lime_seat",
+              "createbedrock:pink_seat",
+              "createbedrock:gray_seat",
+              "createbedrock:light_gray_seat",
+              "createbedrock:cyan_seat",
+              "createbedrock:purple_seat",
+              "createbedrock:blue_seat",
+              "createbedrock:brown_seat",
+              "createbedrock:green_seat",
+              "createbedrock:black_seat"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "createbedrock:red_table_cloth",
+              "name": "createbedrock:creative_table_cloths"
+            },
+            "items": [
+              "createbedrock:red_table_cloth",
+              "createbedrock:white_table_cloth",
+              "createbedrock:orange_table_cloth",
+              "createbedrock:magenta_table_cloth",
+              "createbedrock:light_blue_table_cloth",
+              "createbedrock:yellow_table_cloth",
+              "createbedrock:lime_table_cloth",
+              "createbedrock:pink_table_cloth",
+              "createbedrock:gray_table_cloth",
+              "createbedrock:light_gray_table_cloth",
+              "createbedrock:cyan_table_cloth",
+              "createbedrock:purple_table_cloth",
+              "createbedrock:blue_table_cloth",
+              "createbedrock:brown_table_cloth",
+              "createbedrock:green_table_cloth",
+              "createbedrock:black_table_cloth"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "createbedrock:white_postbox",
+              "name": "createbedrock:creative_postboxes"
+            },
+            "items": [
+              "createbedrock:white_postbox",
+              "createbedrock:orange_postbox",
+              "createbedrock:magenta_postbox",
+              "createbedrock:light_blue_postbox",
+              "createbedrock:yellow_postbox",
+              "createbedrock:lime_postbox",
+              "createbedrock:pink_postbox",
+              "createbedrock:gray_postbox",
+              "createbedrock:light_gray_postbox",
+              "createbedrock:cyan_postbox",
+              "createbedrock:purple_postbox",
+              "createbedrock:blue_postbox",
+              "createbedrock:brown_postbox",
+              "createbedrock:green_postbox",
+              "createbedrock:red_postbox",
+              "createbedrock:black_postbox"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "createbedrock:brown_toolbox",
+              "name": "createbedrock:creative_toolboxes"
+            },
+            "items": [
+              "createbedrock:brown_toolbox",
+              "createbedrock:white_toolbox",
+              "createbedrock:orange_toolbox",
+              "createbedrock:magenta_toolbox",
+              "createbedrock:light_blue_toolbox",
+              "createbedrock:yellow_toolbox",
+              "createbedrock:lime_toolbox",
+              "createbedrock:pink_toolbox",
+              "createbedrock:gray_toolbox",
+              "createbedrock:light_gray_toolbox",
+              "createbedrock:cyan_toolbox",
+              "createbedrock:purple_toolbox",
+              "createbedrock:blue_toolbox",
+              "createbedrock:green_toolbox",
+              "createbedrock:red_toolbox",
+              "createbedrock:black_toolbox"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

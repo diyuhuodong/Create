@@ -19,6 +19,9 @@
       "minecraft:destructible_by_mining": {
         "seconds_to_destroy": 1
       },
+      "minecraft:collision_box": { "origin": [-3, 0, -3], "size": [6, 16, 6] },
+      "minecraft:selection_box": { "origin": [-3, 0, -3], "size": [6, 16, 6] },
+      "createbedrock:shaft_placement": {},
       "minecraft:geometry": "geometry.createbedrock.shaft",
       "minecraft:item_visual": {
         "geometry": {
@@ -57,11 +60,19 @@
     "permutations": [
       {
         "condition": "query.block_state('minecraft:facing_direction') == 2 || query.block_state('minecraft:facing_direction') == 3",
-        "components": { "minecraft:transformation": { "rotation": [90, 0, 0] } }
+        "components": {
+          "minecraft:transformation": { "rotation": [90, 0, 0] },
+          "minecraft:collision_box": { "origin": [-3, 5, -8], "size": [6, 6, 16] },
+          "minecraft:selection_box": { "origin": [-3, 5, -8], "size": [6, 6, 16] }
+        }
       },
       {
         "condition": "query.block_state('minecraft:facing_direction') == 4 || query.block_state('minecraft:facing_direction') == 5",
-        "components": { "minecraft:transformation": { "rotation": [0, 0, 90] } }
+        "components": {
+          "minecraft:transformation": { "rotation": [0, 0, 90] },
+          "minecraft:collision_box": { "origin": [-8, 5, -3], "size": [16, 6, 6] },
+          "minecraft:selection_box": { "origin": [-8, 5, -3], "size": [16, 6, 6] }
+        }
       },
       {
         "condition": "query.block_state('createbedrock:kinetic_visual') == 1",

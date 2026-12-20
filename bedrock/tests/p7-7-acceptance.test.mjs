@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -33,6 +33,13 @@ async function json(file) {
 
 async function writeJson(file, value) {
 	await writeFile(file, `${JSON.stringify(value, null, 2)}\n`);
+}
+
+async function prepareParitySourceFixture(root) {
+	await mkdir(resolve(root, "data"), { recursive: true });
+	await writeJson(resolve(root, "data", "parity-known-conversions.json"), { schemaVersion: 1, entries: [] });
+	for (const pack of ["behavior_pack", "resource_pack"])
+		await cp(resolve(root, "build", pack), resolve(root, pack), { recursive: true });
 }
 
 async function fixtures() {
@@ -200,7 +207,8 @@ test("P7.7 packer emits a digest-named immutable mcaddon", async () => {
 		await mkdir(behavior, { recursive: true });
 		await mkdir(resource, { recursive: true });
 		await writeFile(resolve(behavior, "manifest.json"), JSON.stringify({ header: { version: [1, 2, 3] } }));
-		await writeFile(resolve(resource, "manifest.json"), "{}\n");
+		await writeFile(resolve(resource, "manifest.json"), JSON.stringify({ header: { version: [1, 2, 3] } }));
+		await prepareParitySourceFixture(root);
 		const artifact = await createPackArchive({ bedrockRoot: root });
 		assert.match(artifact.archive, /createbedrock-1\.2\.3-[0-9a-f]{12}\.mcaddon$/);
 		assert.equal(await sha256File(artifact.archive), artifact.sha256);
@@ -208,6 +216,8 @@ test("P7.7 packer emits a digest-named immutable mcaddon", async () => {
 		const archiveContents = (await readFile(artifact.archive)).toString("latin1");
 		assert.match(archiveContents, /createbedrock-behavior\.mcpack/);
 		assert.match(archiveContents, /createbedrock-resource\.mcpack/);
+		await writeFile(resolve(root, "behavior_pack", "manifest.json"), "{}\n");
+		await assert.rejects(() => createPackArchive({ bedrockRoot: root }), /Parity artifact gate/);
 	} finally {
 		await rm(root, { recursive: true, force: true });
 	}
@@ -242,6 +252,7 @@ test("P7.7 candidate creator freezes a clean Git source and opens one pending ca
 			writeFile(resolve(behavior, "payload.txt"), "behavior\n"),
 			writeFile(resolve(resource, "payload.txt"), "resource\n")
 		]);
+		await prepareParitySourceFixture(temporaryBedrock);
 		for (const args of [
 			["init", "-q"],
 			["config", "user.email", "p77@example.invalid"],

@@ -1,5 +1,9 @@
 import { KineticNetwork } from "./kinetic-network.js";
 import { WorldIndex, worldLocationKey } from "../kernel/world-index.js";
+import { creativeMotorFacingIndex, CREATIVE_MOTOR_NORMALS } from "./creative-motor-configuration.js";
+import { GEARBOX_TYPES, gearboxAxisForStates, gearboxPortRatio, gearboxPortSides, gearboxSideForOffset } from "./gearbox-parity.js";
+import { chainDriveHasPort, chainDriveState } from "./chain-drive-parity.js";
+import { advanceSequence, finishSequence, idleSequence, normalizeSequence, restoreSequence, startSequenceStep } from "./sequenced-gearshift-program.js";
 
 export const KINETIC_BLOCKS = {
 	"createbedrock:hand_crank": {
@@ -93,15 +97,12 @@ export const KINETIC_BLOCKS = {
 	},
 	"createbedrock:gearbox": {
 		kind: "gearbox",
-		axes: ["x", "y", "z"],
 		axis: "y"
 	},
-	// Java registers Vertical Gearbox as the item form of a distinct gearbox
-	// variant. The Bedrock pack projects it as a placeable block while keeping
-	// the same three-axis transmission contract and persistent network node.
+	// Java's vertical item places the same gearbox with a horizontal casing
+	// axis. Both Bedrock IDs share the four-port transmission contract.
 	"createbedrock:vertical_gearbox": {
 		kind: "gearbox",
-		axes: ["x", "y", "z"],
 		axis: "y"
 	},
 	"createbedrock:clutch": {
@@ -300,18 +301,28 @@ const NEIGHBOR_OFFSETS = [
 	[0, 1, 0],
 	[0, -1, 0],
 	[0, 0, 1],
-	[0, 0, -1]
+	[0, 0, -1],
+	// Create's large/small and perpendicular large/large gear meshes cross
+	// block-edge diagonals. No non-gear path may consume these offsets.
+	[1, 1, 0], [1, -1, 0], [-1, 1, 0], [-1, -1, 0],
+	[1, 0, 1], [1, 0, -1], [-1, 0, 1], [-1, 0, -1],
+	[0, 1, 1], [0, 1, -1], [0, -1, 1], [0, -1, -1]
 ];
 
 function axisOfOffset(x, y, z) {
-	return x !== 0 ? "x" : y !== 0 ? "y" : z !== 0 ? "z" : undefined;
+	return Math.abs(x) + Math.abs(y) + Math.abs(z) === 1
+		? x !== 0 ? "x" : y !== 0 ? "y" : "z"
+		: undefined;
 }
 
 function axisFor(block, configuration) {
 	const states = block.permutation?.getAllStates?.() ?? {};
+	if (GEARBOX_TYPES.has(block.typeId))
+		return gearboxAxisForStates(block.typeId, states);
 	const facing = states["minecraft:facing_direction"];
 	const facingAxis = ({ 0: "y", 1: "y", 2: "z", 3: "z", 4: "x", 5: "x", north: "z", south: "z", east: "x", west: "x", up: "y", down: "y" })[facing];
 	const axis = facingAxis ?? states["createbedrock:axis"] ?? configuration.axis;
+	if (configuration.kind === "speed_controller" && axis === "y") return configuration.axis;
 	return ["x", "y", "z"].includes(axis) ? axis : configuration.axis;
 }
 
@@ -346,6 +357,18 @@ function isSplitGearshift(configuration) {
 	return configuration.kind === "gearshift" || configuration.kind === "sequenced_gearshift";
 }
 
+// Java models Clutches and Gearshifts as two independently rendered shaft
+// halves joined by one controllable internal ratio. Keeping both external
+// ports alive is important: a powered Clutch stops only the far half while
+// the source-side half continues rotating.
+function isSplitShaft(configuration) {
+	return configuration.kind === "clutch" || isSplitGearshift(configuration);
+}
+
+function splitShaftPortId(node, side) {
+	return `${node.id}:split_shaft:${side}`;
+}
+
 function isSpeedController(configuration) {
 	return configuration.kind === "speed_controller";
 }
@@ -356,7 +379,7 @@ function speedControllerPortId(node, side) {
 
 function isSpeedControllerOutput(controller, adjacent) {
 	return isSpeedController(controller.configuration)
-		&& adjacent.configuration.kind === "large_cogwheel"
+		&& adjacent.typeId === "createbedrock:large_cogwheel"
 		&& controller.axis !== "y"
 		&& adjacent.axis !== "y"
 		&& controller.axis !== adjacent.axis
@@ -376,41 +399,56 @@ function speedControllerPortFor(controller, adjacent) {
 	return directionAxis === controller.axis ? speedControllerPortId(controller, "input") : undefined;
 }
 
-function normalizeSequence(program) {
-	if (!Array.isArray(program) || program.length === 0 || program.length > 16)
-		throw new RangeError("Sequenced gearshift programs require one to sixteen steps");
-	return program.map((step, index) => {
-		if (!step || !Number.isFinite(step.multiplier) || Math.abs(step.multiplier) > 256
-			|| !Number.isInteger(step.duration) || step.duration < 1 || step.duration > 1200)
-			throw new RangeError(`Invalid sequenced gearshift step ${index}`);
-		return { duration: step.duration, multiplier: step.multiplier };
-	});
-}
-
-function defaultSequence() {
-	return [{ duration: 20, multiplier: 1 }, { duration: 20, multiplier: -1 }];
-}
-
-function sequenceFor(entry) {
-	try {
-		return normalizeSequence(entry?.program ?? defaultSequence());
-	} catch {
-		return defaultSequence();
-	}
-}
-
 function chainSpeedModifier(node) {
 	if (node.configuration.kind !== "chain_gearshift")
 		return 1;
 	return node.chainSignal === 0 ? 1 : 1 + ((node.chainSignal + 1) / 16);
 }
 
+function isEncasedCogwheelNode(node) {
+	return node?.typeId?.includes("encased")
+		&& (node.configuration.kind === "small_cogwheel" || node.configuration.kind === "large_cogwheel");
+}
+
+function encasedCogwheelHasPort(node, x, y, z) {
+	if (!isEncasedCogwheelNode(node))
+		return true;
+	const component = ({ x, y, z })[node.axis];
+	return component > 0 ? node.topShaft === true : component < 0 ? node.bottomShaft === true : true;
+}
+
 function connectionRatio(left, right, x, y, z) {
-	if (!left.enabled || !right.enabled)
-		return undefined;
 	const directionAxis = axisOfOffset(x, y, z);
+	const leftCog = left.configuration.kind === "small_cogwheel" || left.configuration.kind === "large_cogwheel";
+	const rightCog = right.configuration.kind === "small_cogwheel" || right.configuration.kind === "large_cogwheel";
+	const diagonal = Math.abs(x) + Math.abs(y) + Math.abs(z) === 2
+		&& [x, y, z].every(value => Math.abs(value) <= 1);
+	if (diagonal && leftCog && rightCog) {
+		const leftLarge = left.configuration.kind === "large_cogwheel";
+		const rightLarge = right.configuration.kind === "large_cogwheel";
+		if (leftLarge !== rightLarge) {
+			const sharedAxis = left.axis === right.axis ? left.axis : undefined;
+			if (!sharedAxis || ({ x, y, z })[sharedAxis] !== 0)
+				return undefined;
+			return leftLarge ? -2 : -0.5;
+		}
+		if (leftLarge && left.axis !== right.axis) {
+			const delta = { x, y, z };
+			const thirdAxis = ["x", "y", "z"].find(axis => axis !== left.axis && axis !== right.axis);
+			if (delta[left.axis] === 0 || delta[right.axis] === 0 || delta[thirdAxis] !== 0)
+				return undefined;
+			return (delta[left.axis] > 0) !== (delta[right.axis] > 0) ? -1 : 1;
+		}
+		return undefined;
+	}
 	if (!directionAxis)
 		return undefined;
+	// The motor casing is not a through-shaft. Only its output face connects.
+	for (const [node, offset] of [[left, [x,y,z]], [right, [-x,-y,-z]]]) {
+		if (node.typeId !== "createbedrock:creative_motor" || node.facing === undefined) continue;
+		const normal = CREATIVE_MOTOR_NORMALS[node.facing];
+		if (!normal || !normal.every((v, i) => v === offset[i])) return undefined;
+	}
 	const controller = isSpeedController(left.configuration) ? left
 		: isSpeedController(right.configuration) ? right : undefined;
 	if (controller) {
@@ -419,22 +457,50 @@ function connectionRatio(left, right, x, y, z) {
 	}
 	const chainDrives = new Set(["chain_drive", "chain_gearshift"]);
 	if (chainDrives.has(left.configuration.kind) && chainDrives.has(right.configuration.kind)) {
-		const chainAxis = axis => ({ x: "z", y: "z", z: "y" })[axis];
-		return left.axis === right.axis && directionAxis === chainAxis(left.axis)
-			? chainSpeedModifier(left) / chainSpeedModifier(right)
-			: undefined;
-	}
-	const cogwheels = new Set(["small_cogwheel", "large_cogwheel"]);
-	if (cogwheels.has(left.configuration.kind) && cogwheels.has(right.configuration.kind)) {
-		if (left.axis !== right.axis || directionAxis === left.axis)
+		if (directionAxis === left.axis && directionAxis === right.axis)
+			return 1;
+		if (directionAxis === left.axis || directionAxis === right.axis)
 			return undefined;
-		if (left.configuration.kind === right.configuration.kind)
-			return -1;
-		return left.configuration.kind === "large_cogwheel" ? -2 : -0.5;
+		return left.connectionAxis === directionAxis && right.connectionAxis === directionAxis
+			&& chainDriveHasPort(left, directionAxis, ({ x, y, z })[directionAxis] > 0)
+			&& chainDriveHasPort(right, directionAxis, ({ x, y, z })[directionAxis] < 0)
+				? chainSpeedModifier(left) / chainSpeedModifier(right)
+				: undefined;
 	}
+	if (leftCog && rightCog) {
+		// All cogs retain a straight 1:1 shaft through their own axis.
+		if (left.axis === right.axis && directionAxis === left.axis)
+			return encasedCogwheelHasPort(left, x, y, z) && encasedCogwheelHasPort(right, -x, -y, -z) ? 1 : undefined;
+		// Only equal-axis small cogs mesh across a cardinal side. Large cogs
+		// use the diagonal rules above, matching RotationPropagator.
+		if (left.configuration.kind === "small_cogwheel"
+			&& right.configuration.kind === "small_cogwheel"
+			&& left.axis === right.axis)
+			return -1;
+		return undefined;
+	}
+	if (leftCog && directionAxis === left.axis && !encasedCogwheelHasPort(left, x, y, z))
+		return undefined;
+	if (rightCog && directionAxis === right.axis && !encasedCogwheelHasPort(right, -x, -y, -z))
+		return undefined;
 	const supportsAxis = node => node.configuration.kind !== "machine"
-		&& (node.configuration.axes?.includes(directionAxis) || node.axis === directionAxis);
+		&& (node.configuration.kind === "gearbox" ? node.axis !== directionAxis : node.axis === directionAxis);
 	return supportsAxis(left) && supportsAxis(right) ? 1 : undefined;
+}
+
+function gearboxPortId(node, side) {
+	return `${node.id}:gearbox:${side}`;
+}
+
+function gearboxPortFor(node, adjacent) {
+	if (node?.configuration.kind !== "gearbox")
+		return undefined;
+	const side = gearboxSideForOffset(
+		adjacent.location.x - node.location.x,
+		adjacent.location.y - node.location.y,
+		adjacent.location.z - node.location.z
+	);
+	return side && gearboxPortSides(node.axis).includes(side) ? gearboxPortId(node, side) : undefined;
 }
 
 function linkKey(leftId, rightId) {
@@ -485,14 +551,22 @@ export class KineticWorld {
 
 		const id = worldLocationKey(block.dimension.id, block.location);
 		const previous = this.#nodes.get(block.dimension.id, block.location);
+		const states = block.permutation?.getAllStates?.() ?? {};
+		const encasedCogwheel = block.typeId.includes("encased")
+			&& ["small_cogwheel", "large_cogwheel"].includes(configuration.kind);
+		const chainDrive = ["chain_drive", "chain_gearshift"].includes(configuration.kind)
+			? chainDriveState(states) : undefined;
 		this.#nodes.set(block.dimension.id, block.location, {
 			axis: axisFor(block, configuration),
+			facing: block.typeId === "createbedrock:creative_motor" ? creativeMotorFacingIndex(states["minecraft:facing_direction"]) : undefined,
 			configuration,
 			dimensionId: block.dimension.id,
 			enabled: enabledFor(block, configuration),
 			id,
 			location: { ...block.location },
-			chainSignal: configuration.kind === "chain_gearshift" ? previous?.chainSignal ?? redstoneSignalFor(block, configuration) : 0,
+			chainSignal: configuration.kind === "chain_gearshift" ? redstoneSignalFor(block, configuration) : 0,
+			connectionAxis: chainDrive?.connectionAxis,
+			part: chainDrive?.part,
 			generatedSpeed: configuration.kind === "configurable_source"
 				? previous?.generatedSpeed ?? configuration.defaultSpeed
 				: previous?.generatedSpeed ?? 0,
@@ -500,11 +574,13 @@ export class KineticWorld {
 				? previous?.targetSpeed ?? configuration.defaultSpeed
 				: 0,
 			sourceCapacity: configuration.kind === "external_source" ? previous?.sourceCapacity ?? 0 : 0,
-			reversed: isSplitGearshift(configuration) ? previous?.reversed ?? reversedFor(block, configuration) : false,
+			reversed: isSplitGearshift(configuration) ? reversedFor(block, configuration) : false,
 			sequence: configuration.kind === "sequenced_gearshift"
-				? previous?.sequence ?? { active: false, program: defaultSequence(), step: 0, ticksRemaining: 0 }
+				? previous?.sequence ?? idleSequence()
 				: undefined,
 			turnTicksRemaining: previous?.turnTicksRemaining ?? 0,
+			topShaft: encasedCogwheel ? Boolean(states["createbedrock:top_shaft"]) : undefined,
+			bottomShaft: encasedCogwheel ? Boolean(states["createbedrock:bottom_shaft"]) : undefined,
 			typeId: block.typeId
 		});
 		this.#refreshConnectionsAt(block.dimension.id, block.location);
@@ -563,6 +639,7 @@ export class KineticWorld {
 		const nodes = [...this.#nodes.values()]
 			.map(node => ({
 				axis: node.axis,
+				...(node.facing !== undefined ? { facing: node.facing } : {}),
 				dimensionId: node.dimensionId,
 				...(node.configuration.kind === "clutch" ? { enabled: node.enabled } : {}),
 				...(isGeneratedSource(node.configuration)
@@ -571,11 +648,17 @@ export class KineticWorld {
 				...(isSpeedController(node.configuration) ? { targetSpeed: node.targetSpeed } : {}),
 				...(node.configuration.kind === "external_source" && node.sourceCapacity > 0 ? { sourceCapacity: node.sourceCapacity } : {}),
 				...(node.configuration.kind === "chain_gearshift" && node.chainSignal > 0 ? { chainSignal: node.chainSignal } : {}),
+				...(["chain_drive", "chain_gearshift"].includes(node.configuration.kind)
+					? { connectionAxis: node.connectionAxis, part: node.part } : {}),
 				...(isSplitGearshift(node.configuration) && node.reversed ? { reversed: true } : {}),
 				...(node.configuration.kind === "sequenced_gearshift" ? { sequence: node.sequence } : {}),
 				...(node.configuration.kind === "source" && node.turnTicksRemaining > 0
 					? { turnTicksRemaining: node.turnTicksRemaining }
 					: {}),
+				...(isEncasedCogwheelNode(node) ? {
+					topShaft: node.topShaft === true,
+					bottomShaft: node.bottomShaft === true
+				} : {}),
 				location: node.location,
 				typeId: node.typeId
 			}))
@@ -606,16 +689,21 @@ export class KineticWorld {
 			if (!configuration || !entry?.dimensionId || !Number.isInteger(location?.x) || !Number.isInteger(location?.y) || !Number.isInteger(location?.z))
 				continue;
 			const axis = ["x", "y", "z"].includes(entry.axis) ? entry.axis : configuration.axis;
+			const chainDrive = ["chain_drive", "chain_gearshift"].includes(configuration.kind);
 
 			const id = worldLocationKey(entry.dimensionId, location);
 			this.#nodes.set(entry.dimensionId, location, {
 				axis,
+				facing: entry.typeId === "createbedrock:creative_motor" ? creativeMotorFacingIndex(entry.facing) : undefined,
 				configuration,
 				dimensionId: entry.dimensionId,
 				enabled: configuration.kind !== "clutch" || entry.enabled !== false,
 				id,
 				chainSignal: configuration.kind === "chain_gearshift" && Number.isInteger(entry.chainSignal)
 					&& entry.chainSignal >= 0 && entry.chainSignal <= 15 ? entry.chainSignal : 0,
+				connectionAxis: chainDrive && ["x", "y", "z"].includes(entry.connectionAxis) && entry.connectionAxis !== axis
+					? entry.connectionAxis : ({ x: "z", y: "z", z: "y" })[axis],
+				part: chainDrive && ["none", "start", "middle", "end"].includes(entry.part) ? entry.part : "none",
 				generatedSpeed: configuration.kind === "configurable_source"
 					? Number.isFinite(entry.generatedSpeed) && Math.abs(entry.generatedSpeed) <= configuration.maxSpeed
 						? entry.generatedSpeed : configuration.defaultSpeed
@@ -627,17 +715,16 @@ export class KineticWorld {
 				sourceCapacity: configuration.kind === "external_source" && Number.isFinite(entry.sourceCapacity) && entry.sourceCapacity >= 0
 					? entry.sourceCapacity : 0,
 				reversed: isSplitGearshift(configuration) && entry.reversed === true,
-				sequence: configuration.kind === "sequenced_gearshift" ? {
-					active: entry.sequence?.active === true,
-					program: sequenceFor(entry.sequence),
-					step: Number.isInteger(entry.sequence?.step) && entry.sequence.step >= 0 ? entry.sequence.step % sequenceFor(entry.sequence).length : 0,
-					ticksRemaining: Number.isInteger(entry.sequence?.ticksRemaining) && entry.sequence.ticksRemaining > 0 ? entry.sequence.ticksRemaining : 0
-				} : undefined,
+				sequence: configuration.kind === "sequenced_gearshift" ? restoreSequence(entry.sequence, entry.reversed === true) : undefined,
 				turnTicksRemaining: configuration.kind === "source"
 					&& Number.isInteger(entry.turnTicksRemaining)
 					&& entry.turnTicksRemaining > 0
 					? entry.turnTicksRemaining
 					: 0,
+				topShaft: entry.typeId.includes("encased") && ["small_cogwheel", "large_cogwheel"].includes(configuration.kind)
+					? entry.topShaft === true : undefined,
+				bottomShaft: entry.typeId.includes("encased") && ["small_cogwheel", "large_cogwheel"].includes(configuration.kind)
+					? entry.bottomShaft === true : undefined,
 				typeId: entry.typeId
 			});
 		}
@@ -769,9 +856,12 @@ export class KineticWorld {
 		if (!node || node.configuration.kind !== "sequenced_gearshift")
 			return false;
 		const normalized = normalizeSequence(program);
+		if (node.sequence.active) return false;
 		if (JSON.stringify(node.sequence.program) === JSON.stringify(normalized))
 			return false;
-		node.sequence = { active: false, program: normalized, step: 0, ticksRemaining: 0 };
+		node.sequence = idleSequence(normalized);
+		// Editing while the input is held high must not restart the program.
+		if (node.reversed) node.sequence.stage = 1;
 		this.#markDirty(dimensionId);
 		this.#persistenceDirty = true;
 		return true;
@@ -786,19 +876,32 @@ export class KineticWorld {
 		const previous = node.reversed;
 		node.reversed = powered;
 		if (powered && !previous) {
-			node.sequence.active = true;
-			node.sequence.step = 0;
-			node.sequence.ticksRemaining = node.sequence.program[0].duration;
+			if (node.sequence.active && node.sequence.program[node.sequence.step].type === "await")
+				startSequenceStep(node.sequence, node.sequence.step + 1, powered);
+			else if (!node.sequence.active && node.sequence.stage === 0 && !this.#dirtyDimensions.has(dimensionId))
+				this.#startPoweredSequence(node);
 		}
-		if (!powered && previous) {
-			node.sequence.active = false;
-			node.sequence.step = 0;
-			node.sequence.ticksRemaining = 0;
-		}
+		if (!powered && previous && !node.sequence.active) node.sequence.stage = 0;
 		if (previous === powered)
 			return false;
-		this.#markDirty(dimensionId);
+		if (powered) this.#markDirty(dimensionId);
 		this.#persistenceDirty = true;
+		return true;
+	}
+
+	sequencedGearshiftStateAt(dimensionId, location) {
+		const node = this.#nodes.get(dimensionId, location);
+		if (node?.configuration.kind !== "sequenced_gearshift") return undefined;
+		return JSON.parse(JSON.stringify(node.sequence));
+	}
+
+	#startPoweredSequence(node) {
+		const ports = this.splitShaftPortSpeedsAt(node.dimensionId, node.location);
+		const sources = ["negative", "positive"].filter(side => Math.abs(ports[side]) > 0.000001);
+		if (sources.length !== 1) return false;
+		node.sequence.inputSide = sources[0];
+		startSequenceStep(node.sequence, 0, true);
+		if (!node.sequence.active) node.sequence.stage = 1;
 		return true;
 	}
 
@@ -907,13 +1010,17 @@ export class KineticWorld {
 	advanceTick() {
 		let advancedSource = false;
 		for (const node of this.#nodes.values()) {
-			if (node.configuration.kind === "sequenced_gearshift" && node.sequence?.active) {
-				node.sequence.ticksRemaining--;
-				advancedSource = true;
-				if (node.sequence.ticksRemaining <= 0) {
-					node.sequence.step = (node.sequence.step + 1) % node.sequence.program.length;
-					node.sequence.ticksRemaining = node.sequence.program[node.sequence.step].duration;
-					this.#markDirty(node.dimensionId);
+			if (node.configuration.kind === "sequenced_gearshift" && this.#resolvedByDimension.has(node.dimensionId)) {
+				const sequence = node.sequence;
+				const ports = this.splitShaftPortSpeedsAt(node.dimensionId, node.location);
+				if (!sequence.active && node.reversed && sequence.stage === 0 && !this.#dirtyDimensions.has(node.dimensionId)) {
+					if (this.#startPoweredSequence(node)) {
+						this.#markDirty(node.dimensionId);
+						advancedSource = true;
+					}
+				} else if (sequence.active && !this.#dirtyDimensions.has(node.dimensionId)) {
+					if (advanceSequence(sequence, ports[sequence.inputSide], node.reversed)) this.#markDirty(node.dimensionId);
+					advancedSource = true;
 				}
 			}
 			if (node.turnTicksRemaining <= 0)
@@ -940,6 +1047,38 @@ export class KineticWorld {
 
 	get latestResolved() {
 		return [...this.#resolvedByDimension.values()].flat();
+	}
+
+	gearboxPortSpeedsAt(dimensionId, location) {
+		const id = worldLocationKey(dimensionId, location);
+		for (const network of this.#resolvedByDimension.get(dimensionId) ?? []) {
+			const node = network.nodeStates.find(state => state.id === id);
+			if (node?.gearboxPortSpeeds)
+				return { ...node.gearboxPortSpeeds };
+		}
+		return {};
+	}
+
+	splitShaftPortSpeedsAt(dimensionId, location) {
+		const id = worldLocationKey(dimensionId, location);
+		const speeds = {};
+		for (const network of this.#resolvedByDimension.get(dimensionId) ?? []) {
+			const node = network.nodeStates.find(state => state.id === id);
+			if (node?.splitShaftPortSpeeds)
+				Object.assign(speeds, node.splitShaftPortSpeeds);
+		}
+		for (const side of ["negative", "positive"])
+			if (speeds[side] === undefined) speeds[side] = 0;
+		return speeds;
+	}
+
+	speedControllerInputAt(dimensionId, location) {
+		const id = worldLocationKey(dimensionId, location);
+		for (const network of this.#resolvedByDimension.get(dimensionId) ?? []) {
+			const node = network.nodeStates.find(state => state.id === id && state.speedControllerInput !== undefined);
+			if (node) return node.speedControllerInput;
+		}
+		return 0;
 	}
 
 	speedAt(dimensionId, location) {
@@ -995,9 +1134,21 @@ export class KineticWorld {
 			};
 
 			for (const node of nodes) {
-				if (isSplitGearshift(node.configuration)) {
+				if (node.configuration.kind === "gearbox") {
+					const sides = gearboxPortSides(node.axis);
+					for (const side of sides) {
+						const portId = gearboxPortId(node, side);
+						network.addNode({ id: portId });
+						portParentIds.set(portId, node.id);
+					}
+					for (let left = 0; left < sides.length; left++)
+						for (let right = left + 1; right < sides.length; right++)
+							connect(gearboxPortId(node, sides[left]), gearboxPortId(node, sides[right]), gearboxPortRatio(sides[left], sides[right]));
+					continue;
+				}
+				if (isSplitShaft(node.configuration)) {
 					for (const side of ["negative", "positive"]) {
-						const portId = `${node.id}:gearshift:${side}`;
+						const portId = splitShaftPortId(node, side);
 						network.addNode({ id: portId });
 						portParentIds.set(portId, node.id);
 					}
@@ -1018,7 +1169,7 @@ export class KineticWorld {
 				}
 				const isTurning = node.turnTicksRemaining > 0;
 				const sourceSpeed = isGeneratedSource(node.configuration)
-					? node.generatedSpeed
+					? node.generatedSpeed * (node.typeId === "createbedrock:creative_motor" && [0, 2, 4].includes(node.facing) ? -1 : 1)
 					: isTurning ? node.configuration.turnSpeed ?? 0 : 0;
 				const stressCapacity = isGeneratedSource(node.configuration)
 					? Math.abs(sourceSpeed) > 0 ? node.configuration.kind === "external_source"
@@ -1034,16 +1185,18 @@ export class KineticWorld {
 			}
 
 			for (const node of nodes) {
-				if (!isSplitGearshift(node.configuration))
+				if (!isSplitShaft(node.configuration))
 					continue;
-				const ratio = node.configuration.kind === "sequenced_gearshift"
+				const ratio = node.configuration.kind === "clutch"
+					? node.enabled ? 1 : 0
+					: node.configuration.kind === "sequenced_gearshift"
 					? node.sequence?.active ? node.sequence.program[node.sequence.step].multiplier : 0
 					: node.reversed ? -1 : 1;
 				if (ratio !== 0)
 					network.connect(
-						`${node.id}:gearshift:negative`,
-						`${node.id}:gearshift:positive`,
-						ratio
+						splitShaftPortId(node, "negative"),
+						splitShaftPortId(node, "positive"),
+						node.configuration.kind === "sequenced_gearshift" && node.sequence.inputSide === "positive" ? 1 / ratio : ratio
 					);
 			}
 
@@ -1052,12 +1205,14 @@ export class KineticWorld {
 				const adjacent = nodesById.get(adjacentId);
 				if (!node || !adjacent)
 					return undefined;
+				if (node.configuration.kind === "gearbox")
+					return gearboxPortFor(node, adjacent);
 				if (isSpeedController(node.configuration))
 					return speedControllerPortFor(node, adjacent);
-				if (!isSplitGearshift(node.configuration))
+				if (!isSplitShaft(node.configuration))
 					return nodeId;
 				const side = adjacent.location[node.axis] > node.location[node.axis] ? "positive" : "negative";
-				return `${node.id}:gearshift:${side}`;
+				return splitShaftPortId(node, side);
 			};
 
 			for (const connection of this.#connections.values())
@@ -1090,6 +1245,7 @@ export class KineticWorld {
 				&& result.stressCapacity > 0 && !result.hasConflict && !result.overloaded);
 		};
 		const controllerSources = new Map();
+		const remainingCapacity = new Map();
 		for (const node of nodes) {
 			if (!isSpeedController(node.configuration) || node.targetSpeed === 0)
 				continue;
@@ -1106,22 +1262,47 @@ export class KineticWorld {
 				continue;
 			const sourceResult = inputPowered ? inputResult : outputResult;
 			const targetPortId = inputPowered ? outputId : inputId;
-			const capacity = Math.max(0, sourceResult.stressCapacity - sourceResult.stressImpact);
-			if (capacity > 0)
-				controllerSources.set(targetPortId, { capacity, speed: node.targetSpeed });
+			const capacity = remainingCapacity.get(sourceResult) ?? Math.max(0, sourceResult.stressCapacity - sourceResult.stressImpact);
+			if (capacity > 0) {
+				// Reserve the output component's actual requested stress from
+				// the shared supply, so parallel controllers cannot each claim
+				// the complete input network's spare capacity.
+				const targetResult = inputPowered ? outputResult : inputResult;
+				const demand = targetResult?.stressImpact ?? 0;
+				const allocated = Math.min(capacity, Math.max(demand, 1));
+				controllerSources.set(targetPortId, { capacity: allocated, speed: node.targetSpeed });
+				remainingCapacity.set(sourceResult, capacity - allocated);
+			}
 		}
 
 		const resolved = buildNetwork(controllerSources);
 		return resolved.network.resolve().map(result => {
 			const nodeStates = new Map();
+			const gearboxPortStates = new Map();
+			const splitShaftPortStates = new Map();
 			for (const state of result.nodeStates) {
 				const parentId = resolved.portParentIds.get(state.id) ?? state.id;
-				const isPositiveGearshiftPort = state.id.endsWith(":gearshift:positive");
+				if (state.id.includes(":gearbox:")) {
+					const side = state.id.slice(state.id.lastIndexOf(":") + 1);
+					if (!gearboxPortStates.has(parentId)) gearboxPortStates.set(parentId, {});
+					gearboxPortStates.get(parentId)[side] = state.speed;
+				}
+				if (state.id.includes(":split_shaft:")) {
+					const side = state.id.slice(state.id.lastIndexOf(":") + 1);
+					if (!splitShaftPortStates.has(parentId)) splitShaftPortStates.set(parentId, {});
+					splitShaftPortStates.get(parentId)[side] = state.speed;
+				}
+				const isPositiveSplitShaftPort = state.id.endsWith(":split_shaft:positive");
 				const isControllerInputPort = state.id.endsWith(":speed_controller:input");
-				if (!nodeStates.has(parentId) || isPositiveGearshiftPort || isControllerInputPort)
-					nodeStates.set(parentId, { ...state, id: parentId });
+				if (!nodeStates.has(parentId) || isPositiveSplitShaftPort || isControllerInputPort)
+					nodeStates.set(parentId, { ...state, id: parentId, ...(isControllerInputPort ? { speedControllerInput: state.speed } : {}) });
 			}
-			const physicalNodeStates = [...nodeStates.values()].sort((left, right) => left.id.localeCompare(right.id));
+			const physicalNodeStates = [...nodeStates.values()].map(state => ({
+				...state,
+				...(gearboxPortStates.has(state.id) ? { gearboxPortSpeeds: gearboxPortStates.get(state.id) } : {}),
+				...(splitShaftPortStates.has(state.id) ? { splitShaftPortSpeeds: splitShaftPortStates.get(state.id) } : {})
+			}))
+				.sort((left, right) => left.id.localeCompare(right.id));
 			return {
 				...result,
 				nodeIds: physicalNodeStates.map(state => state.id),

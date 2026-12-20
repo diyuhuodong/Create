@@ -32,6 +32,11 @@
       "geometry": "Geometry.default",
       "materials": [{ "*": "Material.default" }],
       "textures": ["Texture.board"]
+    },
+    "controller.render.createbedrock.gearbox": {
+      "geometry": "query.property('createbedrock:axis') == 0 ? Geometry.x : (query.property('createbedrock:axis') == 1 ? Geometry.y : Geometry.z)",
+      "materials": [{ "*": "Material.default" }],
+      "textures": ["Texture.default"]
     }
   }
 }

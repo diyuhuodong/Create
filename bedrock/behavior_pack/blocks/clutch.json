@@ -7,7 +7,7 @@
         "category": "items",
         "group": "itemGroup.name.misc"
       },
-      "properties": { "createbedrock:enabled": [0, 1] },
+      "properties": { "createbedrock:enabled": [1, 0], "createbedrock:kinetic_visual": [0, 1] },
       "traits": { "minecraft:placement_direction": { "enabled_states": ["minecraft:facing_direction"] } }
     },
     "components": {
@@ -21,25 +21,27 @@
         "propagates_power": false
       },
       "createbedrock:redstone_input": {},
-      "minecraft:geometry": "geometry.createbedrock.shaft",
+      "createbedrock:shaft_placement": {},
+      "minecraft:geometry": "geometry.createbedrock.clutch_item",
       "minecraft:item_visual": {
-        "geometry": { "identifier": "geometry.createbedrock.shaft" },
-        "material_instances": { "*": { "texture": "createbedrock_clutch_on", "render_method": "opaque" } }
+        "geometry": { "identifier": "geometry.createbedrock.clutch_item" },
+        "material_instances": { "*": { "texture": "createbedrock_controlled_transmission_atlas", "render_method": "alpha_test" } }
       },
-      "minecraft:material_instances": { "*": { "texture": "createbedrock_clutch_on", "render_method": "opaque" } }
+      "minecraft:loot": "loot_tables/blocks/clutch.json",
+      "minecraft:material_instances": { "*": { "texture": "createbedrock_controlled_transmission_atlas", "render_method": "alpha_test" } }
     },
     "permutations": [
       {
-        "condition": "query.block_state('createbedrock:enabled') == 0",
-        "components": { "minecraft:material_instances": { "*": { "texture": "createbedrock_clutch_off", "render_method": "opaque" } } }
-      },
-      {
-        "condition": "query.block_state('minecraft:facing_direction') == 2 || query.block_state('minecraft:facing_direction') == 3",
+        "condition": "query.block_state('minecraft:facing_direction') == 0 || query.block_state('minecraft:facing_direction') == 1",
         "components": { "minecraft:transformation": { "rotation": [90, 0, 0] } }
       },
       {
         "condition": "query.block_state('minecraft:facing_direction') == 4 || query.block_state('minecraft:facing_direction') == 5",
-        "components": { "minecraft:transformation": { "rotation": [0, 0, 90] } }
+        "components": { "minecraft:transformation": { "rotation": [0, 90, 0] } }
+      },
+      {
+        "condition": "query.block_state('createbedrock:kinetic_visual') == 1",
+        "components": { "minecraft:geometry": "geometry.createbedrock.kinetic_visual_anchor" }
       }
     ]
   }

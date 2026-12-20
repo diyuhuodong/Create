@@ -3,10 +3,7 @@
   "minecraft:block": {
     "description": {
       "identifier": "createbedrock:green_table_cloth",
-      "menu_category": {
-        "category": "construction",
-        "group": "itemGroup.name.misc"
-      },
+      "menu_category": {"category":"construction","group":"createbedrock:creative_table_cloths"},
       "properties": {
         "createbedrock:display_count": [
           0,

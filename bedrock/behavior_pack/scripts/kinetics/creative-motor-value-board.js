@@ -2,39 +2,22 @@ import { world } from "@minecraft/server";
 
 import { registerTickHandler } from "../kernel/index.js";
 import { creativeMotorFaceIndex, isCreativeMotorValueBox } from "./creative-motor-configuration.js";
+import { creativeMotorPanelPose } from "./creative-motor-panel.js";
+import { isSpeedControllerPanel, speedControllerPanelPose } from "./speed-controller-panel.js";
 
 const CREATIVE_MOTOR_BLOCK = "createbedrock:creative_motor";
 const VALUE_BOARD_ENTITY = "createbedrock:creative_motor_value_board";
-const WRENCH = "createbedrock:wrench";
 const VALUE_BOARD_ID = "createbedrock:creative_motor_value_board_id";
 
 const valueBoards = new Map();
 
-function boardId(block) {
+function boardId(block, face) {
 	const { x, y, z } = block.location;
-	return `${block.dimension.id}:${x}:${y}:${z}`;
+	return `${block.dimension.id}:${x}:${y}:${z}:${face}`;
 }
 
-function valueBoxCoordinate(value) {
-	// Keep the graphic inside Java's 8x8-pixel value-box footprint while using
-	// the current ray hit as its anchor. That makes the compact in-world board
-	// sit under the Bedrock crosshair instead of being fixed at the block centre.
-	return Number.isFinite(value) ? Math.max(0.25, Math.min(0.75, value)) : 0.5;
-}
-
-function boardLocation(block, face, faceLocation) {
-	const { x, y, z } = block.location;
-	const hit = {
-		x: valueBoxCoordinate(faceLocation?.x),
-		y: valueBoxCoordinate(faceLocation?.y),
-		z: valueBoxCoordinate(faceLocation?.z)
-	};
-	if (face === 0) return { x: x + hit.x, y: y - 0.02, z: z + hit.z };
-	if (face === 1) return { x: x + hit.x, y: y + 1.02, z: z + hit.z };
-	if (face === 2) return { x: x + hit.x, y: y + hit.y, z: z - 0.02 };
-	if (face === 3) return { x: x + hit.x, y: y + hit.y, z: z + 1.02 };
-	if (face === 4) return { x: x - 0.02, y: y + hit.y, z: z + hit.z };
-	return { x: x + 1.02, y: y + hit.y, z: z + hit.z };
+function boardLocation(target) {
+	return Object.fromEntries(["x", "y", "z"].map(axis => [axis, target.block.location[axis] + target.pose.position[axis]]));
 }
 
 function selectedItemTypeId(player) {
@@ -47,21 +30,25 @@ function selectedItemTypeId(player) {
 }
 
 function targetForPlayer(player) {
-	if (player.isSneaking || selectedItemTypeId(player) !== WRENCH)
+	if (player.isSneaking || !["creative", "survival"].includes(String(player.getGameMode?.()).toLowerCase()))
 		return undefined;
 	try {
 		const hit = player.getBlockFromViewDirection({ maxDistance: 8 });
 		const block = hit?.block;
 		const face = creativeMotorFaceIndex(hit?.face);
-		if (block?.typeId !== CREATIVE_MOTOR_BLOCK || !Number.isInteger(face))
+		const controller = block?.typeId === "createbedrock:rotation_speed_controller";
+		if ((!controller && block?.typeId !== CREATIVE_MOTOR_BLOCK) || !Number.isInteger(face))
 			return undefined;
-		if (!isCreativeMotorValueBox({
+		const facingDirection = block.permutation?.getState?.("minecraft:facing_direction");
+		const pose = controller ? speedControllerPanelPose(facingDirection, face) : creativeMotorPanelPose(facingDirection, face);
+		if (!pose) return undefined;
+		const highlighted = selectedItemTypeId(player) !== "createbedrock:clipboard" && (controller
+			? isSpeedControllerPanel(facingDirection, face, hit.faceLocation) : isCreativeMotorValueBox({
 			blockFace: face,
 			faceLocation: hit.faceLocation,
-			facingDirection: block.permutation?.getState?.("minecraft:facing_direction")
-		}))
-			return undefined;
-		return { block, face, faceLocation: hit.faceLocation, id: boardId(block) };
+			facingDirection
+		}));
+		return { block, face, pose, highlighted, id: boardId(block, face) };
 	} catch {
 		return undefined;
 	}
@@ -77,9 +64,9 @@ function digitsForSpeed(speed) {
 	};
 }
 
-function isUsable(entity) {
+export function isUsable(entity) {
 	try {
-		return entity?.isValid?.() ?? Boolean(entity);
+		return typeof entity?.isValid === "function" ? entity.isValid() : entity?.isValid === true;
 	} catch {
 		return false;
 	}
@@ -90,11 +77,14 @@ function findBoard(target) {
 	if (isUsable(known))
 		return known;
 	try {
-		const entity = target.block.dimension.getEntities({
+		const matches = target.block.dimension.getEntities({
 			type: VALUE_BOARD_ENTITY,
-			location: boardLocation(target.block, target.face, target.faceLocation),
-			maxDistance: 0.2
-		}).find(candidate => candidate.getDynamicProperty(VALUE_BOARD_ID) === target.id);
+			location: { x: target.block.location.x + 0.5, y: target.block.location.y + 0.5, z: target.block.location.z + 0.5 },
+			maxDistance: 1
+		}).filter(candidate => candidate.getDynamicProperty(VALUE_BOARD_ID) === target.id && isUsable(candidate));
+		const [entity, ...duplicates] = matches;
+		// Recover across face changes/reloads, including old duplicated boards.
+		for (const duplicate of duplicates) duplicate.remove();
 		if (entity)
 			valueBoards.set(target.id, entity);
 		return entity;
@@ -107,7 +97,7 @@ function updateBoard(target, kineticWorld) {
 	let entity = findBoard(target);
 	if (!entity) {
 		try {
-			entity = target.block.dimension.spawnEntity(VALUE_BOARD_ENTITY, boardLocation(target.block, target.face, target.faceLocation));
+			entity = target.block.dimension.spawnEntity(VALUE_BOARD_ENTITY, boardLocation(target));
 			entity.setDynamicProperty(VALUE_BOARD_ID, target.id);
 			valueBoards.set(target.id, entity);
 		} catch (error) {
@@ -115,10 +105,16 @@ function updateBoard(target, kineticWorld) {
 			return;
 		}
 	}
-	const digits = digitsForSpeed(kineticWorld.generatedSpeedAt(target.block.dimension.id, target.block.location));
+	const speed = target.block.typeId === "createbedrock:rotation_speed_controller"
+		? kineticWorld.speedControllerTargetAt(target.block.dimension.id, target.block.location)
+		: kineticWorld.generatedSpeedAt(target.block.dimension.id, target.block.location);
+	const digits = digitsForSpeed(speed);
 	try {
-		entity.teleport(boardLocation(target.block, target.face, target.faceLocation));
+		entity.teleport(boardLocation(target));
+		entity.setRotation?.({ x: 0, y: 0 });
 		entity.setProperty("createbedrock:face", target.face);
+		entity.setProperty("createbedrock:panel_roll", target.pose.roll);
+		entity.setProperty("createbedrock:highlighted", target.highlighted);
 		entity.setProperty("createbedrock:digit_hundreds", digits.hundreds);
 		entity.setProperty("createbedrock:digit_tens", digits.tens);
 		entity.setProperty("createbedrock:digit_ones", digits.ones);
@@ -147,16 +143,31 @@ function removeBoard(id) {
 export function registerCreativeMotorValueBoards(kineticWorld) {
 	if (!kineticWorld || typeof kineticWorld.generatedSpeedAt !== "function")
 		throw new TypeError("Creative Motor value boards require a KineticWorld");
+	let cleanupTicks = 0;
 	registerTickHandler(() => {
 		const targets = new Map();
-		for (const player of world.getAllPlayers()) {
+		const players = world.getAllPlayers();
+		for (const player of players) {
 			const target = targetForPlayer(player);
-			if (target)
+			if (target) {
+				target.highlighted ||= targets.get(target.id)?.highlighted ?? false;
 				targets.set(target.id, target);
+			}
 		}
 		for (const [id, target] of targets)
 			updateBoard(target, kineticWorld);
 		for (const id of valueBoards.keys())
 			if (!targets.has(id)) removeBoard(id);
+		// Remove loaded boards left by script/pack reloads, including pre-0.1.81
+		// block-only identities. Restrict removal to our tagged display entities.
+		if (cleanupTicks++ % 20 === 0) {
+			const dimensions = new Map(players.filter(p => p.dimension).map(p => [p.dimension.id, p.dimension]));
+			for (const dimension of dimensions.values()) try {
+				for (const entity of dimension.getEntities({ type: VALUE_BOARD_ENTITY })) {
+					const id = entity.getDynamicProperty(VALUE_BOARD_ID);
+					if (typeof id === "string" && !targets.has(id)) entity.remove();
+				}
+			} catch { /* Unloaded dimensions are retried on the next sweep. */ }
+		}
 	});
 }

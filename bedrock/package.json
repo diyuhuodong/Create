@@ -8,6 +8,9 @@
   },
 	"scripts": {
 		"build": "node tools/build.mjs",
+		"creative:audit": "node tools/generate-creative-menu-policy.mjs",
+		"parity:audit": "node tools/audit-parity-artifacts.mjs",
+		"parity:audit:strict": "node tools/audit-parity-artifacts.mjs --strict",
 		"gap:p7-7": "node tools/generate-p7-7-gap-ledger.mjs",
 		"cooking:p7-7": "node tools/generate-p7-7-cooking-parity.mjs",
 		"acceptance-world:p7-7": "node tools/generate-p7-7-acceptance-world.mjs",

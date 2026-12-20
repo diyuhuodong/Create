@@ -3,23 +3,32 @@
   "minecraft:block": {
     "description": {
       "identifier": "createbedrock:brass_encased_cogwheel",
-      "menu_category": { "category": "items", "group": "itemGroup.name.misc" },
+      "menu_category": {"category":"none","is_hidden_in_commands":false},
+      "properties": {
+        "createbedrock:kinetic_visual": [0, 1],
+        "createbedrock:top_shaft": [0, 1],
+        "createbedrock:bottom_shaft": [0, 1]
+      },
       "traits": { "minecraft:placement_direction": { "enabled_states": ["minecraft:facing_direction"] } }
     },
     "components": {
       "minecraft:destructible_by_explosion": { "explosion_resistance": 6 },
       "minecraft:destructible_by_mining": { "seconds_to_destroy": 1 },
-      "minecraft:geometry": "geometry.createbedrock.cogwheel",
+      "minecraft:collision_box": true,
+      "minecraft:selection_box": true,
+      "createbedrock:small_cogwheel_placement": {},
+      "minecraft:geometry": "geometry.createbedrock.brass_encased_cogwheel_visual_item",
       "minecraft:item_visual": {
-        "geometry": { "identifier": "geometry.createbedrock.cogwheel" },
-        "material_instances": { "*": { "texture": "createbedrock_brass_casing", "render_method": "opaque" } }
+        "geometry": { "identifier": "geometry.createbedrock.brass_encased_cogwheel_visual_item" },
+        "material_instances": { "*": { "texture": "createbedrock_kinetic_component_atlas", "render_method": "alpha_test" } }
       },
       "minecraft:loot": "loot_tables/blocks/brass_encased_cogwheel.json",
-      "minecraft:material_instances": { "*": { "texture": "createbedrock_brass_casing", "render_method": "opaque" } }
+      "minecraft:material_instances": { "*": { "texture": "createbedrock_kinetic_component_atlas", "render_method": "alpha_test" } }
     },
     "permutations": [
       { "condition": "query.block_state('minecraft:facing_direction') == 2 || query.block_state('minecraft:facing_direction') == 3", "components": { "minecraft:transformation": { "rotation": [90, 0, 0] } } },
-      { "condition": "query.block_state('minecraft:facing_direction') == 4 || query.block_state('minecraft:facing_direction') == 5", "components": { "minecraft:transformation": { "rotation": [0, 0, 90] } } }
+      { "condition": "query.block_state('minecraft:facing_direction') == 4 || query.block_state('minecraft:facing_direction') == 5", "components": { "minecraft:transformation": { "rotation": [0, 0, 90] } } },
+      { "condition": "query.block_state('createbedrock:kinetic_visual') == 1", "components": { "minecraft:geometry": "geometry.createbedrock.kinetic_visual_anchor" } }
     ]
   }
 }

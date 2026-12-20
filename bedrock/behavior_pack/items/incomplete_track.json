@@ -1,7 +1,8 @@
 {
 	"format_version": "1.26.0",
 	"minecraft:item": {
-		"description": { "identifier": "createbedrock:incomplete_track" },
+		"description": { "identifier": "createbedrock:incomplete_track",
+      "menu_category": {"category":"none","is_hidden_in_commands":false} },
 		"components": {
 			"minecraft:icon": "createbedrock_incomplete_track",
 			"minecraft:max_stack_size": 64

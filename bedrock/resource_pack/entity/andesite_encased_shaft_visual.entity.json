@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "createbedrock:andesite_encased_shaft_visual",
+      "geometry": { "default": "geometry.createbedrock.andesite_encased_shaft_visual" },
+      "materials": { "default": "entity_alphatest" },
+      "textures": { "default": "textures/createbedrock/kinetics/kinetic_component_atlas" },
+      "render_controllers": ["controller.render.createbedrock.contraption"],
+      "animations": {
+        "kinetic_visual_rotation": "animation.createbedrock.kinetic_visual_rotation",
+        "kinetic_visual_rotation_controller": "controller.animation.createbedrock.kinetic_visual_rotation"
+      },
+      "scripts": {
+        "initialize": ["variable.rotation_angle = 0;"],
+        "pre_animation": [
+          "variable.axis = query.property('createbedrock:axis');",
+          "variable.rpm = query.property('createbedrock:rpm');",
+          "variable.server_phase = query.property('createbedrock:phase');",
+          "variable.rotation_angle = variable.rpm == 0 ? variable.server_phase : (math.mod(query.time_stamp, 1200 / math.abs(variable.rpm)) + query.frame_alpha) * variable.rpm * 0.3 + variable.server_phase;",
+          "variable.root_x = variable.axis == 2 ? 90 : 0;",
+          "variable.root_z = variable.axis == 0 ? 90 : 0;"
+        ],
+        "animate": ["kinetic_visual_rotation_controller"]
+      }
+    }
+  }
+}

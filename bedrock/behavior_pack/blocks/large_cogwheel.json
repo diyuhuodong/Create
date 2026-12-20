@@ -11,6 +11,9 @@
       "minecraft:loot": "loot_tables/blocks/large_cogwheel.json",
       "minecraft:destructible_by_explosion": { "explosion_resistance": 6 },
       "minecraft:destructible_by_mining": { "seconds_to_destroy": 1 },
+      "minecraft:collision_box": true,
+      "minecraft:selection_box": true,
+      "createbedrock:large_cogwheel_placement": {},
       "minecraft:geometry": "geometry.createbedrock.large_cogwheel",
       "minecraft:item_visual": {
         "geometry": { "identifier": "geometry.createbedrock.large_cogwheel" },

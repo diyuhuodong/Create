@@ -4,7 +4,11 @@ import { relative, resolve } from "node:path";
 export const P71_ACQUISITION_LEDGER_SCHEMA_VERSION = 2;
 
 const NON_RECIPE_PATHS = new Map([
+	["createbedrock:andesite_encased_cogwheel", ["runtime_transform", "behavior_pack/scripts/kinetics/kinetic-runtime.js"]],
+	["createbedrock:andesite_encased_large_cogwheel", ["runtime_transform", "behavior_pack/scripts/kinetics/kinetic-runtime.js"]],
 	["createbedrock:blaze_burner", ["runtime_transform", "behavior_pack/scripts/materials/blaze-burner-runtime.js"]],
+	["createbedrock:brass_encased_cogwheel", ["runtime_transform", "behavior_pack/scripts/kinetics/kinetic-runtime.js"]],
+	["createbedrock:brass_encased_large_cogwheel", ["runtime_transform", "behavior_pack/scripts/kinetics/kinetic-runtime.js"]],
 	["createbedrock:chest_minecart_contraption", ["runtime_state", "behavior_pack/scripts/trains/minecart-contraption-runtime.js"]],
 	["createbedrock:chocolate_bucket", ["runtime_transform", "behavior_pack/scripts/fluids/fluid-runtime.js"]],
 	["createbedrock:chromatic_compound", ["runtime_transform", "behavior_pack/scripts/materials/legacy-materials-runtime.js"]],
@@ -28,6 +32,7 @@ const NON_RECIPE_PATHS = new Map([
 	["createbedrock:honey_bucket", ["runtime_transform", "behavior_pack/scripts/fluids/fluid-runtime.js"]],
 	["createbedrock:lit_blaze_burner", ["runtime_state", "behavior_pack/scripts/materials/blaze-burner-runtime.js"]],
 	["createbedrock:mechanical_piston_head", ["runtime_state", "behavior_pack/scripts/contraptions/linear-actuator-runtime.js"]],
+	["createbedrock:metal_girder_encased_shaft", ["runtime_transform", "behavior_pack/scripts/kinetics/kinetic-runtime.js"]],
 	["createbedrock:minecart_anchor", ["runtime_state", "behavior_pack/scripts/trains/minecart-contraption-runtime.js"]],
 	["createbedrock:minecart_contraption", ["runtime_state", "behavior_pack/scripts/trains/minecart-contraption-runtime.js"]],
 	["createbedrock:powered_shaft", ["runtime_state", "behavior_pack/scripts/kinetics/kinetic-runtime.js"]],
